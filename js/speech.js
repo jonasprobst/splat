@@ -4,7 +4,14 @@
 
 let germanVoice = null;
 let voiceReady = false;
-let audioCache = {};
+
+// One shared element: iOS only lets an element play outside a tap
+// if that same element was first started by a tap (see initSpeech).
+const player = new Audio();
+const clipUrls = new Map();
+let latestRequest = 0;
+
+const SILENT_WAV = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
 
 // Start looking for fallback voices immediately
 findAndCacheVoice();
@@ -26,6 +33,8 @@ function findAndCacheVoice() {
 /** Initialize speech (call from user gesture). */
 export function initSpeech() {
   findAndCacheVoice();
+  player.src = SILENT_WAV;
+  player.play().catch(() => {});
 }
 
 /**
@@ -33,29 +42,37 @@ export function initSpeech() {
  * Tries pre-generated audio file first, falls back to SpeechSynthesis.
  * Returns a Promise that resolves when speaking ends.
  */
-export function speak(syllable) {
-  const filename = syllable.toLowerCase();
-  const path = `sounds/syllables/${filename}.m4a`;
+export async function speak(syllable) {
+  const request = ++latestRequest;
+  const isCurrent = () => request === latestRequest;
 
-  // Try pre-generated file first
-  return playFile(path).catch(() => speakFallback(syllable));
+  try {
+    const url = await loadClip(syllable.toLowerCase());
+    if (isCurrent()) await playClip(url);
+  } catch {
+    // A newer request interrupts this one; only a real failure needs the fallback
+    if (isCurrent()) await speakFallback(syllable);
+  }
 }
 
-/** Play a pre-generated audio file. */
-function playFile(path) {
+/** Fetch a clip once and keep it as a blob URL (works offline, incl. Safari). */
+async function loadClip(name) {
+  if (!clipUrls.has(name)) {
+    const response = await fetch(`sounds/syllables/${name}.mp3`);
+    if (!response.ok) throw new Error(`Missing clip: ${name}`);
+    clipUrls.set(name, URL.createObjectURL(await response.blob()));
+  }
+  return clipUrls.get(name);
+}
+
+/** Play a clip from the start. Resolves when it ends. */
+function playClip(url) {
+  speechSynthesis.cancel();
   return new Promise((resolve, reject) => {
-    // Reuse cached Audio elements
-    if (!audioCache[path]) {
-      audioCache[path] = new Audio(path);
-    }
-
-    const audio = audioCache[path];
-    audio.currentTime = 0;
-
-    audio.onended = resolve;
-    audio.onerror = reject;
-
-    audio.play().catch(reject);
+    player.onended = resolve;
+    player.onerror = reject;
+    player.src = url;
+    player.play().catch(reject);
   });
 }
 

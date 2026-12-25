@@ -2,12 +2,12 @@
 
 ## Project Overview
 
-**Splat** is a web-based educational game for children aged 5-8 to practice reading German syllables. Players "splat" cartoon flies that carry syllables on their chest, matching the syllable spoken aloud by the browser. Hosted on GitHub Pages.
+**Splat** is a web-based educational game for children aged 5-8 to practice reading German syllables. Players "splat" cartoon flies that carry syllables on their chest, matching the syllable spoken aloud. Hosted on GitHub Pages.
 
 ## Game Rules
 
 1. **Round start:** 4-6 flies appear on screen, each displaying a unique randomly-generated syllable (consonant + vowel, e.g. "MO", "TA", "FU").
-2. **Prompt:** The browser speaks one of the visible syllables aloud (German `SpeechSynthesis`).
+2. **Prompt:** The game plays a recording of one of the visible syllables (see Audio).
 3. **Interaction:** The player taps/clicks a fly.
    - **Correct:** Satisfying splat animation + sound effect. All other flies disappear. Next round begins.
    - **Wrong:** The tapped fly buzzes and escapes (flies off screen). No penalty. Player can keep trying remaining flies.
@@ -19,13 +19,14 @@
 - Syllables are always **consonant + vowel** (CV pattern, e.g. "MO", never "OM").
 - Consonants and vowels are chosen independently in the settings screen.
 - Minimum selection: 1 consonant + 1 vowel.
-- The pool of syllables for a game session = all combinations of selected consonants x vowels.
+- The pool of syllables for a game session = all combinations of selected consonants x vowels, except QUU (not a natural German syllable).
+- Ch is left out: it has no single sound at the start of a syllable (China, Chor, Chef).
 - Each round: one correct syllable + 3-5 distractors, all unique, drawn randomly from the pool.
 - If the pool is too small for unique distractors, reduce fly count for that round.
 
 ## Settings Screen
 
-- **Consonant picker:** Toggle individual German consonants and digraphs: B, Ch, D, F, G, H, J, K, L, M, N, P, Qu, R, S, Sch, St, T, W, Z. At least 3 must be selected.
+- **Consonant picker:** Toggle individual German consonants and digraphs: B, D, F, G, H, J, K, L, M, N, P, Qu, R, S, Sch, St, T, W, Z. At least 3 must be selected.
 - **Vowel picker:** Toggle individual vowels (A, E, I, O, U). At least 1 must be selected.
 - For both Consonant and Vowel picker, there is a select all/ deselect button.
 - **Letter case mode:** Radio/toggle with 3 options:
@@ -77,7 +78,7 @@
   │   ├── game.js         # Game logic, round management
   │   ├── fly.js          # Fly component (render, animate, events)
   │   ├── syllables.js    # Syllable generation from consonant/vowel sets
-  │   ├── speech.js       # SpeechSynthesis wrapper (German voice)
+  │   ├── speech.js       # Plays syllable recordings, SpeechSynthesis fallback
   │   ├── sound.js        # Sound effects (splat, buzz, victory)
   │   ├── settings.js     # Settings screen logic, localStorage I/O
   │   └── ui.js           # Shared UI helpers (screen transitions, etc.)
@@ -86,6 +87,7 @@
   │   ├── fly-splat.svg     # Splatted fly
   │   └── ...               # Replaceable by a designer
   ├── sounds/
+  │   ├── syllables/        # One recording per syllable (e.g. mo.mp3)
   │   ├── splat.mp3         # Splat sound effect
   │   ├── buzz.mp3          # Wrong fly escapes
   │   └── victory.mp3       # Victory fanfare
@@ -98,7 +100,8 @@
 
 ## Audio
 
-- **Voice:** Browser-native `SpeechSynthesis` API with German language (`lang: "de-DE"`).
+- **Voice:** One recording per syllable in `/sounds/syllables/` (94 MP3 files, lowercase names), pre-cached by the service worker for offline play. Browser `SpeechSynthesis` (`lang: "de-DE"`) is only the fallback if a file fails to load.
+- **Making new recordings:** ElevenLabs v4 on fal, voice "Sarah", `language_code: "de"`, stability 0.8, text normalization off. Write syllables in IPA with a long vowel (`/moː/`), after a German sentence and a `[long pause]`; without the sentence, O sounds English. Cut the sentence off, trim and level the clip, and have a person listen before it goes in.
 - **Sound effects:** Audio files in `/sounds/` played via `<audio>` elements or Web Audio API. Files are swappable — drop in replacements with the same filename.
 - Note: Mobile browsers may require a user gesture before audio plays. The start/title screen tap serves as this gesture and initializes the AudioContext.
 

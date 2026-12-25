@@ -3,7 +3,7 @@
  */
 
 export const CONSONANTS = [
-  'B', 'Ch', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'M',
+  'B', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'M',
   'N', 'P', 'Qu', 'R', 'S', 'Sch', 'St', 'T', 'W', 'Z'
 ];
 
@@ -15,12 +15,16 @@ export const CASE_MODES = {
   capitalize: 'capitalize'
 };
 
+/** Combinations that are not natural German syllables. */
+const EXCLUDED_SYLLABLES = new Set(['QuU']);
+
 /** Build all possible CV syllables from selected consonants and vowels. */
 export function buildPool(selectedConsonants, selectedVowels) {
   const pool = [];
   for (const c of selectedConsonants) {
     for (const v of selectedVowels) {
-      pool.push(c + v);
+      const syllable = c + v;
+      if (!EXCLUDED_SYLLABLES.has(syllable)) pool.push(syllable);
     }
   }
   return pool;
