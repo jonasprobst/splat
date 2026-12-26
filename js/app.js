@@ -63,15 +63,16 @@ function onPlay() {
 
   clearConfetti(document.getElementById('confetti-container'));
   showScreen('screen-game');
-  startGame(profile.settings, score => onFinish(profile, score));
+  const { mode } = profile.settings;
+  startGame(profile.settings, score => onFinish(profile, mode, score));
 }
 
 /** Save a personal best and show the result. */
-function onFinish(profile, score) {
-  const isRecord = recordScore(profile, score);
+function onFinish(profile, mode, score) {
+  const isRecord = recordScore(profile, mode, score);
   saveProfiles(store);
   playVictory();
-  showResult(score, profile.best, isRecord);
+  showResult(score, profile.bests[mode], isRecord);
 }
 
 /** Open the new player form. */

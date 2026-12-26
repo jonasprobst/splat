@@ -2,12 +2,13 @@
  * Settings validation and settings screen logic. Settings are saved per profile (profiles.js).
  */
 
-import { CONSONANTS, VOWELS, CASE_MODES } from './syllables.js';
+import { CONSONANTS, VOWELS, LETTERS, MODES, CASE_MODES } from './syllables.js';
 
 const LEGACY_STORAGE_KEY = 'splat-settings';
 
 const MIN_CONSONANTS = 3;
 const MIN_VOWELS = 1;
+const MIN_LETTERS = 3;
 
 /** Turn stored settings into valid ones, filling gaps with defaults. Always returns fresh arrays. */
 export function normalizeSettings(stored) {
@@ -17,6 +18,8 @@ export function normalizeSettings(stored) {
   };
 
   return {
+    mode: Object.values(MODES).includes(stored?.mode) ? stored.mode : MODES.syllables,
+    letters: pick(stored?.letters, LETTERS, MIN_LETTERS),
     consonants: pick(stored?.consonants, CONSONANTS, MIN_CONSONANTS),
     vowels: pick(stored?.vowels, VOWELS, MIN_VOWELS),
     caseMode: Object.values(CASE_MODES).includes(stored?.caseMode) ? stored.caseMode : CASE_MODES.upper,
@@ -39,6 +42,35 @@ export function loadLegacySettings() {
  */
 export function renderSettings(container, settings, onChange) {
   container.innerHTML = '';
+
+  // --- Mode ---
+  container.appendChild(createToggle(
+    'Spielen mit',
+    [
+      { value: MODES.letters, label: 'Buchstaben' },
+      { value: MODES.syllables, label: 'Silben' }
+    ],
+    settings.mode,
+    (mode) => {
+      settings.mode = mode;
+      showModeSections();
+      onChange(settings);
+    }
+  ));
+
+  // --- Letter picker ---
+  const letterSection = createPicker(
+    'Buchstaben',
+    LETTERS,
+    settings.letters,
+    MIN_LETTERS,
+    `Mindestens ${MIN_LETTERS}`,
+    (selected) => {
+      settings.letters = selected;
+      onChange(settings);
+    }
+  );
+  container.appendChild(letterSection);
 
   // --- Consonant picker ---
   const consonantSection = createPicker(
@@ -68,40 +100,31 @@ export function renderSettings(container, settings, onChange) {
   );
   container.appendChild(vowelSection);
 
-  // --- Case mode ---
-  const caseSection = document.createElement('div');
-  caseSection.className = 'case-toggle';
+  // --- Case mode (a single letter has no "first letter only" form) ---
+  const onCase = (caseMode) => {
+    settings.caseMode = caseMode;
+    onChange(settings);
+  };
+  const caseHolder = document.createElement('div');
+  container.appendChild(caseHolder);
 
-  const caseLabel = document.createElement('div');
-  caseLabel.className = 'case-toggle__label';
-  caseLabel.textContent = 'Schreibweise';
-  caseSection.appendChild(caseLabel);
+  const showModeSections = () => {
+    const isLetters = settings.mode === MODES.letters;
+    letterSection.hidden = !isLetters;
+    consonantSection.hidden = isLetters;
+    vowelSection.hidden = isLetters;
 
-  const caseOptions = document.createElement('div');
-  caseOptions.className = 'case-toggle__options';
-
-  const caseModes = [
-    { value: CASE_MODES.upper, label: 'MO' },
-    { value: CASE_MODES.lower, label: 'mo' },
-    { value: CASE_MODES.capitalize, label: 'Mo' }
-  ];
-
-  caseModes.forEach(({ value, label }) => {
-    const btn = document.createElement('button');
-    btn.className = 'case-toggle__btn' + (settings.caseMode === value ? ' case-toggle__btn--selected' : '');
-    btn.textContent = label;
-    btn.addEventListener('click', () => {
-      settings.caseMode = value;
-      caseOptions.querySelectorAll('.case-toggle__btn').forEach(b =>
-        b.classList.toggle('case-toggle__btn--selected', b === btn)
-      );
-      onChange(settings);
-    });
-    caseOptions.appendChild(btn);
-  });
-
-  caseSection.appendChild(caseOptions);
-  container.appendChild(caseSection);
+    const options = isLetters
+      ? [{ value: CASE_MODES.upper, label: 'M' }, { value: CASE_MODES.lower, label: 'm' }]
+      : [
+        { value: CASE_MODES.upper, label: 'MO' },
+        { value: CASE_MODES.lower, label: 'mo' },
+        { value: CASE_MODES.capitalize, label: 'Mo' }
+      ];
+    const selected = options.some(o => o.value === settings.caseMode) ? settings.caseMode : CASE_MODES.upper;
+    caseHolder.replaceChildren(createToggle('Schreibweise', options, selected, onCase));
+  };
+  showModeSections();
 
   // --- Sound toggle ---
   const soundSection = document.createElement('div');
@@ -133,7 +156,39 @@ export function renderSettings(container, settings, onChange) {
   container.appendChild(soundSection);
 }
 
-/** Create a picker section (consonants or vowels). */
+/** Create a labelled row of buttons of which one is selected. */
+function createToggle(label, options, selected, onSelect) {
+  const section = document.createElement('div');
+  section.className = 'choice';
+
+  const labelEl = document.createElement('div');
+  labelEl.className = 'choice__label';
+  labelEl.textContent = label;
+
+  const row = document.createElement('div');
+  row.className = 'choice__options';
+  const mark = (btn, isSelected) => {
+    btn.classList.toggle('choice__btn--selected', isSelected);
+    btn.setAttribute('aria-pressed', isSelected);
+  };
+
+  options.forEach(({ value, label: text }) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice__btn';
+    btn.textContent = text;
+    mark(btn, value === selected);
+    btn.addEventListener('click', () => {
+      [...row.children].forEach(b => mark(b, b === btn));
+      onSelect(value);
+    });
+    row.appendChild(btn);
+  });
+
+  section.append(labelEl, row);
+  return section;
+}
+
+/** Create a picker section (letters, consonants or vowels). */
 function createPicker(label, allItems, selectedItems, minCount, minLabel, onSelect) {
   const section = document.createElement('div');
   section.className = 'picker';

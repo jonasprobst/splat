@@ -1,4 +1,4 @@
-const CACHE_NAME = 'splat-v4';
+const CACHE_NAME = 'splat-v5';
 
 // Keep in sync with js/syllables.js (not imported: older browsers lack module workers)
 const CONSONANTS = ['b', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'm', 'n', 'p', 'qu', 'r', 's', 'sch', 'st', 't', 'w', 'z'];
@@ -7,6 +7,8 @@ const SYLLABLE_CLIPS = CONSONANTS
   .flatMap(c => VOWELS.map(v => c + v))
   .filter(syllable => syllable !== 'quu')
   .map(syllable => `sounds/syllables/${syllable}.mp3`);
+const LETTER_CLIPS = [...CONSONANTS.filter(c => c !== 'qu' && c !== 'st'), ...VOWELS]
+  .map(letter => `sounds/letters/${letter}.mp3`);
 
 const ASSETS = [
   '.',
@@ -30,7 +32,8 @@ const ASSETS = [
   'img/fly.svg',
   'img/fly-splat.svg',
   'manifest.json',
-  ...SYLLABLE_CLIPS
+  ...SYLLABLE_CLIPS,
+  ...LETTER_CLIPS
 ];
 
 self.addEventListener('install', (event) => {

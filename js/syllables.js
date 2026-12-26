@@ -1,5 +1,5 @@
 /**
- * Syllable generation from consonant + vowel combinations.
+ * What the flies carry: syllables from consonant + vowel combinations, or single letters.
  */
 
 export const CONSONANTS = [
@@ -8,6 +8,20 @@ export const CONSONANTS = [
 ];
 
 export const VOWELS = ['A', 'E', 'I', 'O', 'U'];
+
+/** Letters with one clear sound of their own (letters mode). */
+export const LETTERS = [
+  'A', 'E', 'I', 'O', 'U',
+  'B', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'M', 'N', 'P', 'R', 'S', 'Sch', 'T', 'W', 'Z'
+];
+
+export const MODES = {
+  letters: 'letters',
+  syllables: 'syllables'
+};
+
+/** Letters whose sounds are too close to tell apart for beginners. */
+const SOUND_ALIKES = { B: 'P', P: 'B', D: 'T', T: 'D', G: 'K', K: 'G', M: 'N', N: 'M' };
 
 export const CASE_MODES = {
   upper: 'upper',
@@ -28,6 +42,20 @@ export function buildPool(selectedConsonants, selectedVowels) {
     }
   }
   return pool;
+}
+
+/** Everything that can appear in a game with these settings. */
+export function buildGamePool(settings) {
+  return settings.mode === MODES.letters
+    ? [...settings.letters]
+    : buildPool(settings.consonants, settings.vowels);
+}
+
+/** Path of the recording for a letter or syllable, in any letter case. */
+export function clipPath(text) {
+  const name = text.toLowerCase();
+  const isLetter = LETTERS.some(letter => letter.toLowerCase() === name);
+  return `sounds/${isLetter ? 'letters' : 'syllables'}/${name}.mp3`;
 }
 
 /** Apply case mode to a syllable. Handles digraphs correctly. */
@@ -56,14 +84,15 @@ export function shuffleArray(arr) {
 }
 
 /**
- * Pick syllables for one round.
+ * Pick syllables or letters for one round.
+ * A letter never competes with one that sounds almost the same.
  * Returns { correct, all } where all includes correct + distractors, shuffled.
  * Fly count is reduced if pool is too small.
  */
 export function pickRoundSyllables(pool, desiredFlyCount, caseMode) {
-  const count = Math.min(desiredFlyCount, pool.length);
-  const picked = shuffleArray(pool).slice(0, count);
-  const correct = picked[0];
+  const [correct, ...others] = shuffleArray(pool);
+  const distractors = others.filter(item => item !== SOUND_ALIKES[correct]);
+  const picked = [correct, ...distractors.slice(0, desiredFlyCount - 1)];
 
   return {
     correct: applyCase(correct, caseMode),

@@ -2,7 +2,7 @@
  * Game logic: round management, fly interaction, scoring, win condition.
  */
 
-import { buildPool, pickRoundSyllables, randomFlyCount } from './syllables.js';
+import { buildGamePool, pickRoundSyllables, randomFlyCount } from './syllables.js';
 import { speak } from './speech.js';
 import { hitPoints, wrongPenalty } from './score.js';
 import { playSplat, playBuzz } from './sound.js';
@@ -23,7 +23,7 @@ const gameArea = () => document.getElementById('game-area');
 /** Start a new game session. Calls onFinish(score) after the last round. */
 export function startGame(settings, onFinish) {
   state = {
-    pool: buildPool(settings.consonants, settings.vowels),
+    pool: buildGamePool(settings),
     caseMode: settings.caseMode,
     onFinish,
     currentRound: 0,

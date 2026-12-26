@@ -15,6 +15,13 @@
 4. **Replay button:** A UI button lets the player re-hear the current syllable as many times as needed, without losing points.
 5. **Victory:** After 10 correct splats, show a celebration/victory screen with score, personal best and option to play again.
 
+## Letters Mode
+
+- For beginners. Flies carry single letters (A, M, Sch) instead of syllables. All other rules are the same.
+- The voice says the letter's **sound** ("mmm"), never its name ("Em"): sounds blend into syllables, names do not.
+- 22 letters with one clear sound: A, E, I, O, U, B, D, F, G, H, J, K, L, M, N, P, R, S, Sch, T, W, Z. Not C, Q, V, X, Y.
+- Letters that sound almost the same (B/P, D/T, G/K, M/N) never compete: when one is the target, the other does not appear.
+
 ## Scoring
 
 - Right fly: +100. Each wrong tap: -50, at most twice per round, so a round never scores below 0.
@@ -24,7 +31,7 @@
 
 ## Profiles
 
-- Each child has a profile: name, colour, own settings, personal best. Stored in `localStorage` on the device only.
+- Each child has a profile: name, colour, own settings, one personal best per mode. Stored in `localStorage` on the device only.
 - Players are picked on the title screen. Without a profile, "Play" first asks for a name.
 - Rename and delete are in the settings screen, which always edits the selected profile.
 
@@ -40,13 +47,15 @@
 
 ## Settings Screen
 
+- **Mode:** Buchstaben or Silben (default). Only the pickers of the chosen mode are shown.
+- **Letter picker** (letters mode): the 22 letters above. At least 3 must be selected.
 - **Consonant picker:** Toggle individual German consonants and digraphs: B, D, F, G, H, J, K, L, M, N, P, Qu, R, S, Sch, St, T, W, Z. At least 3 must be selected.
 - **Vowel picker:** Toggle individual vowels (A, E, I, O, U). At least 1 must be selected.
-- For both Consonant and Vowel picker, there is a select all/ deselect button.
+- For each picker, there is a select all/ deselect button.
 - **Letter case mode:** Radio/toggle with 3 options:
   - ALL CAPS (e.g. "MO") — default
   - all lowercase (e.g. "mo")
-  - First Letter Cap (e.g. "Mo")
+  - First Letter Cap (e.g. "Mo"), syllables only
 - **Sound effects toggle:** On/Off switch for sound effects (does not affect voice/speech).
 - Settings are saved per profile.
 
@@ -92,7 +101,7 @@
   │   ├── app.js          # Main entry, screen routing
   │   ├── game.js         # Game logic, round management
   │   ├── fly.js          # Fly component (render, animate, events)
-  │   ├── syllables.js    # Syllable generation from consonant/vowel sets
+  │   ├── syllables.js    # Syllable and letter pools, rounds, recording paths
   │   ├── speech.js       # Plays syllable recordings, SpeechSynthesis fallback
   │   ├── sound.js        # Sound effects (splat, buzz, victory)
   │   ├── score.js        # Scoring rules
@@ -105,6 +114,7 @@
   │   ├── fly-splat.svg     # Splatted fly
   │   └── ...               # Replaceable by a designer
   ├── sounds/
+  │   ├── letters/          # One recording per letter sound (e.g. m.mp3)
   │   ├── syllables/        # One recording per syllable (e.g. mo.mp3)
   │   ├── splat.mp3         # Splat sound effect
   │   ├── buzz.mp3          # Wrong fly
@@ -118,8 +128,9 @@
 
 ## Audio
 
-- **Voice:** One recording per syllable in `/sounds/syllables/` (94 MP3 files, lowercase names), pre-cached by the service worker for offline play. Browser `SpeechSynthesis` (`lang: "de-DE"`) is only the fallback if a file fails to load.
+- **Voice:** One recording per syllable in `/sounds/syllables/` (94 MP3 files) and one per letter sound in `/sounds/letters/` (22), lowercase names, pre-cached by the service worker for offline play. Browser `SpeechSynthesis` (`lang: "de-DE"`) is only the fallback if a file fails to load.
 - **Making new recordings:** ElevenLabs v4 on fal, voice "Sarah", `language_code: "de"`, stability 0.8, text normalization off. Write syllables in IPA with a long vowel (`/moː/`), after a German sentence and a `[long pause]`; without the sentence, O sounds English. Cut the sentence off, trim and level the clip, and have a person listen before it goes in.
+- **Letter sounds:** Same recipe with the bare phoneme: `/mː/`, `/sː/`, `/vː/`, `/ʁː/`, `/h/`, `/ts/`, `/b/`, `/pʰ/`. No schwa (`/bə/`).
 - **Sound effects:** Audio files in `/sounds/` played via `<audio>` elements or Web Audio API. Files are swappable — drop in replacements with the same filename.
 - Note: Mobile browsers may require a user gesture before audio plays. The start/title screen tap serves as this gesture and initializes the AudioContext.
 

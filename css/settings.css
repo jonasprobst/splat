@@ -109,25 +109,25 @@
   min-height: 1.2em;
 }
 
-/* === Case Mode Toggle === */
-.case-toggle {
+/* === Choice (mode, letter case) === */
+.choice {
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
 }
 
-.case-toggle__label {
+.choice__label {
   font-size: var(--font-size-sm);
   font-weight: 700;
   color: var(--color-text-light);
 }
 
-.case-toggle__options {
+.choice__options {
   display: flex;
   gap: var(--space-xs);
 }
 
-.case-toggle__btn {
+.choice__btn {
   flex: 1;
   display: flex;
   align-items: center;
@@ -146,13 +146,13 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.case-toggle__btn--selected {
+.choice__btn--selected {
   background: var(--color-primary);
   border-color: var(--color-primary-dark);
   color: var(--color-white);
 }
 
-.case-toggle__btn:active {
+.choice__btn:active {
   transform: scale(0.93);
 }
 

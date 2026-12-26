@@ -2,6 +2,8 @@
  * German speech: pre-generated audio files with SpeechSynthesis fallback.
  */
 
+import { clipPath } from './syllables.js';
+
 let germanVoice = null;
 let voiceReady = false;
 
@@ -39,7 +41,7 @@ export function initSpeech() {
 }
 
 /**
- * Speak a syllable in German.
+ * Speak a syllable or letter sound in German.
  * Tries pre-generated audio file first, falls back to SpeechSynthesis.
  * Resolves true when speaking ends, false if a newer request interrupted it.
  */
@@ -48,7 +50,7 @@ export async function speak(syllable) {
   const isCurrent = () => request === latestRequest;
 
   try {
-    const url = await loadClip(syllable.toLowerCase());
+    const url = await loadClip(clipPath(syllable));
     if (isCurrent()) await playClip(url);
   } catch {
     // A newer request interrupts this one; only a real failure needs the fallback
@@ -58,13 +60,13 @@ export async function speak(syllable) {
 }
 
 /** Fetch a clip once and keep it as a blob URL (works offline, incl. Safari). */
-async function loadClip(name) {
-  if (!clipUrls.has(name)) {
-    const response = await fetch(`sounds/syllables/${name}.mp3`);
-    if (!response.ok) throw new Error(`Missing clip: ${name}`);
-    clipUrls.set(name, URL.createObjectURL(await response.blob()));
+async function loadClip(path) {
+  if (!clipUrls.has(path)) {
+    const response = await fetch(path);
+    if (!response.ok) throw new Error(`Missing clip: ${path}`);
+    clipUrls.set(path, URL.createObjectURL(await response.blob()));
   }
-  return clipUrls.get(name);
+  return clipUrls.get(path);
 }
 
 /** Play a clip from the start. Resolves when it ends. */

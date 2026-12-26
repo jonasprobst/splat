@@ -9,10 +9,11 @@ export function renderPlayerPicker(container, store, { onSelect, onAdd }) {
   container.replaceChildren(...store.profiles.map(profile => {
     const btn = createPlayerButton(profile.name, profile.color);
     btn.setAttribute('aria-pressed', profile.id === store.activeId);
-    if (profile.best > 0) {
+    const bestScore = profile.bests[profile.settings.mode];
+    if (bestScore > 0) {
       const best = document.createElement('span');
       best.className = 'player__best';
-      best.textContent = `🏆 ${profile.best}`;
+      best.textContent = `🏆 ${bestScore}`;
       btn.appendChild(best);
     }
     btn.addEventListener('click', () => onSelect(profile.id));

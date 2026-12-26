@@ -29,7 +29,7 @@ export function createFly(syllable, onClick) {
   splatImg.draggable = false;
 
   const text = document.createElement('span');
-  text.className = 'fly__syllable';
+  text.className = 'fly__syllable' + (syllable.length === 1 ? ' fly__syllable--letter' : '');
   text.textContent = syllable;
 
   body.appendChild(img);
