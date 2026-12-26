@@ -1,59 +1,35 @@
 /**
- * Settings screen logic and localStorage persistence.
+ * Settings validation and settings screen logic. Settings are saved per profile (profiles.js).
  */
 
 import { CONSONANTS, VOWELS, CASE_MODES } from './syllables.js';
 
-const STORAGE_KEY = 'splat-settings';
-
-export const DEFAULT_SETTINGS = {
-  consonants: [...CONSONANTS],
-  vowels: [...VOWELS],
-  caseMode: CASE_MODES.upper,
-  soundEnabled: true
-};
+const LEGACY_STORAGE_KEY = 'splat-settings';
 
 const MIN_CONSONANTS = 3;
 const MIN_VOWELS = 1;
 
-/** Load settings from localStorage, falling back to defaults. */
-export function loadSettings() {
-  try {
-    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (!stored) return { ...DEFAULT_SETTINGS };
+/** Turn stored settings into valid ones, filling gaps with defaults. Always returns fresh arrays. */
+export function normalizeSettings(stored) {
+  const pick = (items, allowed, min) => {
+    const valid = Array.isArray(items) ? items.filter(item => allowed.includes(item)) : [];
+    return valid.length >= min ? valid : [...allowed];
+  };
 
-    // Validate and merge with defaults
-    const settings = {
-      consonants: Array.isArray(stored.consonants) && stored.consonants.length >= MIN_CONSONANTS
-        ? stored.consonants.filter(c => CONSONANTS.includes(c))
-        : [...DEFAULT_SETTINGS.consonants],
-      vowels: Array.isArray(stored.vowels) && stored.vowels.length >= MIN_VOWELS
-        ? stored.vowels.filter(v => VOWELS.includes(v))
-        : [...DEFAULT_SETTINGS.vowels],
-      caseMode: Object.values(CASE_MODES).includes(stored.caseMode)
-        ? stored.caseMode
-        : DEFAULT_SETTINGS.caseMode,
-      soundEnabled: typeof stored.soundEnabled === 'boolean'
-        ? stored.soundEnabled
-        : DEFAULT_SETTINGS.soundEnabled
-    };
-
-    // Re-check minimums after filtering
-    if (settings.consonants.length < MIN_CONSONANTS) settings.consonants = [...DEFAULT_SETTINGS.consonants];
-    if (settings.vowels.length < MIN_VOWELS) settings.vowels = [...DEFAULT_SETTINGS.vowels];
-
-    return settings;
-  } catch {
-    return { ...DEFAULT_SETTINGS };
-  }
+  return {
+    consonants: pick(stored?.consonants, CONSONANTS, MIN_CONSONANTS),
+    vowels: pick(stored?.vowels, VOWELS, MIN_VOWELS),
+    caseMode: Object.values(CASE_MODES).includes(stored?.caseMode) ? stored.caseMode : CASE_MODES.upper,
+    soundEnabled: typeof stored?.soundEnabled === 'boolean' ? stored.soundEnabled : true
+  };
 }
 
-/** Save settings to localStorage. */
-export function saveSettings(settings) {
+/** Settings saved before profiles existed, or defaults. */
+export function loadLegacySettings() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+    return normalizeSettings(JSON.parse(localStorage.getItem(LEGACY_STORAGE_KEY)));
   } catch {
-    // localStorage not available — settings won't persist
+    return normalizeSettings(null);
   }
 }
 

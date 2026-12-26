@@ -170,8 +170,11 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-xl);
-  padding: var(--space-xl);
+  gap: var(--space-lg);
+  width: 100%;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: var(--space-lg);
 }
 
 .title__logo {
@@ -204,6 +207,23 @@ body {
 @keyframes title-fly-hover {
   0%, 100% { transform: translateY(0) rotate(2deg); }
   50% { transform: translateY(-10px) rotate(-2deg); }
+}
+
+/* Phones held sideways */
+@media (max-height: 480px) {
+  .title {
+    gap: var(--space-sm);
+    padding: var(--space-sm);
+  }
+
+  .title__logo {
+    font-size: 2.5rem;
+  }
+
+  .title .btn--large {
+    width: 80px;
+    height: 80px;
+  }
 }
 
 /* === Safe area padding for notched devices === */

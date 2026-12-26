@@ -23,12 +23,13 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-xl);
+  gap: var(--space-md);
+  padding: var(--space-md);
   text-align: center;
 }
 
 .victory__star {
-  font-size: clamp(4rem, 15vw, 8rem);
+  font-size: clamp(3.5rem, 14vmin, 8rem);
   animation: star-bounce 1s ease-in-out infinite;
 }
 
@@ -38,13 +39,26 @@
 }
 
 .victory__message {
-  font-size: var(--font-size-xxl);
+  font-size: clamp(2.25rem, 9vmin, 4.5rem);
   font-weight: 800;
   color: var(--color-secondary);
   text-shadow: 2px 2px 0 var(--color-accent);
 }
 
+.victory__score {
+  font-size: clamp(2.5rem, 12vmin, 5rem);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.victory__best {
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  color: var(--color-text-light);
+}
+
 .victory__buttons {
+  margin-top: var(--space-md);
   display: flex;
   align-items: center;
   gap: var(--space-lg);

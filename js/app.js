@@ -2,66 +2,117 @@
  * Main entry point: screen routing, event wiring, audio unlock.
  */
 
-import { initScreens, showScreen } from './ui.js';
+import { initScreens, showScreen, showResult, clearConfetti } from './ui.js';
 import { initSpeech } from './speech.js';
-import { initAudio, setSoundEnabled } from './sound.js';
-import { loadSettings, saveSettings, renderSettings } from './settings.js';
+import { initAudio, setSoundEnabled, playVictory } from './sound.js';
+import { renderSettings } from './settings.js';
 import { startGame, replaySyllable } from './game.js';
+import {
+  loadProfiles, saveProfiles, activeProfile, addProfile, removeProfile, recordScore
+} from './profiles.js';
+import { renderPlayerPicker, initProfileForm, renderProfileSettings } from './profile-ui.js';
 
-let settings = null;
+const store = loadProfiles();
+let openProfileForm = null;
+let playAfterCreate = false;
 
 function init() {
   initScreens();
-  settings = loadSettings();
 
-  // Title screen buttons
-  document.getElementById('btn-play').addEventListener('click', onPlay);
-  document.getElementById('btn-settings').addEventListener('click', onOpenSettings);
+  const onTap = (id, handler) => document.getElementById(id).addEventListener('click', handler);
+  onTap('btn-play', onPlay);
+  onTap('btn-settings', onOpenSettings);
+  onTap('btn-replay', () => replaySyllable());
+  onTap('btn-play-again', onPlay);
+  onTap('btn-home', showTitle);
+  onTap('btn-back', showTitle);
+  onTap('btn-profile-back', showTitle);
 
-  // Game screen
-  document.getElementById('btn-replay').addEventListener('click', () => replaySyllable());
-
-  // Victory screen buttons
-  document.getElementById('btn-play-again').addEventListener('click', onPlay);
-  document.getElementById('btn-home').addEventListener('click', () => showScreen('screen-title'));
-
-  // Settings screen
-  document.getElementById('btn-back').addEventListener('click', onCloseSettings);
-
-  // Render settings UI
-  renderSettingsUI();
+  openProfileForm = initProfileForm(document.getElementById('profile-form'), onCreateProfile);
+  showTitle();
 }
 
-/** Unlock audio and start game. */
-function onPlay() {
-  // Unlock audio on first user gesture
-  initAudio();
-  initSpeech();
-  setSoundEnabled(settings.soundEnabled);
-
-  showScreen('screen-game');
-  startGame(settings);
-}
-
-/** Open settings screen. */
-function onOpenSettings() {
-  renderSettingsUI();
-  showScreen('screen-settings');
-}
-
-/** Close settings and return to title. */
-function onCloseSettings() {
+/** Show the title screen with up-to-date players. */
+function showTitle() {
+  const hasPlayers = store.profiles.length > 0;
+  document.getElementById('title-fly').hidden = hasPlayers;
+  document.getElementById('btn-settings').hidden = !hasPlayers;
+  renderPlayerPicker(document.getElementById('players'), store, {
+    onSelect: (id) => {
+      store.activeId = id;
+      saveProfiles(store);
+      showTitle();
+    },
+    onAdd: () => onNewProfile(false)
+  });
   showScreen('screen-title');
 }
 
-/** Render settings into the container. */
-function renderSettingsUI() {
+/** Unlock audio and start game. Without a player, ask for a name first. */
+function onPlay() {
+  const profile = activeProfile(store);
+  if (!profile) {
+    onNewProfile(true);
+    return;
+  }
+
+  // Audio may only be unlocked inside a tap
+  initAudio();
+  initSpeech();
+  setSoundEnabled(profile.settings.soundEnabled);
+
+  clearConfetti(document.getElementById('confetti-container'));
+  showScreen('screen-game');
+  startGame(profile.settings, score => onFinish(profile, score));
+}
+
+/** Save a personal best and show the result. */
+function onFinish(profile, score) {
+  const isRecord = recordScore(profile, score);
+  saveProfiles(store);
+  playVictory();
+  showResult(score, profile.best, isRecord);
+}
+
+/** Open the new player form. */
+function onNewProfile(startPlaying) {
+  playAfterCreate = startPlaying;
+  showScreen('screen-profile');
+  openProfileForm(store);
+}
+
+function onCreateProfile(name, color) {
+  addProfile(store, name, color);
+  saveProfiles(store);
+  showTitle();
+  if (playAfterCreate) onPlay();
+}
+
+/** Open the settings of the selected player. */
+function onOpenSettings() {
+  const profile = activeProfile(store);
   const container = document.getElementById('settings-content');
-  renderSettings(container, { ...settings }, (updated) => {
-    settings = updated;
-    setSoundEnabled(settings.soundEnabled);
-    saveSettings(settings);
+  const title = document.getElementById('settings-title');
+  title.textContent = `Einstellungen für ${profile.name}`;
+
+  renderSettings(container, { ...profile.settings }, (updated) => {
+    profile.settings = { ...updated };
+    saveProfiles(store);
   });
+  renderProfileSettings(container, profile, {
+    onRename: (name) => {
+      profile.name = name;
+      title.textContent = `Einstellungen für ${name}`;
+      saveProfiles(store);
+    },
+    onDelete: () => {
+      removeProfile(store, profile.id);
+      saveProfiles(store);
+      showTitle();
+    }
+  });
+  container.scrollTop = 0;
+  showScreen('screen-settings');
 }
 
 // Register service worker for PWA

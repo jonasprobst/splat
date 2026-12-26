@@ -10,6 +10,7 @@ let voiceReady = false;
 const player = new Audio();
 const clipUrls = new Map();
 let latestRequest = 0;
+let stopCurrentClip = null;
 
 const SILENT_WAV = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
 
@@ -40,7 +41,7 @@ export function initSpeech() {
 /**
  * Speak a syllable in German.
  * Tries pre-generated audio file first, falls back to SpeechSynthesis.
- * Returns a Promise that resolves when speaking ends.
+ * Resolves true when speaking ends, false if a newer request interrupted it.
  */
 export async function speak(syllable) {
   const request = ++latestRequest;
@@ -53,6 +54,7 @@ export async function speak(syllable) {
     // A newer request interrupts this one; only a real failure needs the fallback
     if (isCurrent()) await speakFallback(syllable);
   }
+  return isCurrent();
 }
 
 /** Fetch a clip once and keep it as a blob URL (works offline, incl. Safari). */
@@ -68,7 +70,9 @@ async function loadClip(name) {
 /** Play a clip from the start. Resolves when it ends. */
 function playClip(url) {
   speechSynthesis.cancel();
+  stopCurrentClip?.();
   return new Promise((resolve, reject) => {
+    stopCurrentClip = resolve;
     player.onended = resolve;
     player.onerror = reject;
     player.src = url;

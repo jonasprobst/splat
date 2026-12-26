@@ -1,0 +1,172 @@
+/* === Player Picker (Title Screen) === */
+[hidden] {
+  display: none !important;
+}
+
+.players {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-sm);
+  max-width: 640px;
+}
+
+.players:empty {
+  display: none;
+}
+
+.player {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  min-width: 96px;
+  padding: var(--space-sm);
+  border: 4px solid transparent;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text);
+  font-family: var(--font-family);
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.player[aria-pressed="true"] {
+  background: var(--color-white);
+  border-color: var(--color-primary);
+}
+
+.player__avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-round);
+  font-size: 2.5rem;
+}
+
+.player__avatar img {
+  width: 54px;
+  height: 60px;
+}
+
+.player--add .player__avatar {
+  border: 3px dashed var(--color-text-light);
+  color: var(--color-text-light);
+}
+
+.player__name {
+  font-size: var(--font-size-md);
+}
+
+.player__best {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-light);
+}
+
+/* === Text Input === */
+.text-input {
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: var(--space-sm) var(--space-md);
+  border: 3px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  background: var(--color-white);
+  color: var(--color-text);
+  font-family: var(--font-family);
+  font-size: max(1rem, var(--font-size-md));
+  font-weight: 700;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.text-input--large {
+  font-size: var(--font-size-lg);
+  text-align: center;
+}
+
+/* === New Player Screen === */
+.profile-form {
+  /* Kept at the top so the on-screen keyboard does not cover it */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-md);
+  width: 100%;
+  max-width: 420px;
+  height: 100%;
+  overflow-y: auto;
+  padding: var(--space-md);
+}
+
+.profile-form__back {
+  align-self: flex-start;
+}
+
+.profile-form__label {
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+}
+
+.profile-form__colors {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-sm);
+}
+
+.profile-form__color {
+  width: 52px;
+  height: 52px;
+  border: 4px solid transparent;
+  border-radius: var(--radius-round);
+  cursor: pointer;
+}
+
+.profile-form__color img {
+  width: 30px;
+  height: 34px;
+}
+
+.profile-form__color[aria-pressed="true"] {
+  border-color: var(--color-text);
+}
+
+.profile-form .btn--primary {
+  flex: none;
+}
+
+.btn:disabled {
+  opacity: 0.35;
+}
+
+/* === Profile Section in Settings === */
+.profile-settings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.profile-settings__label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  color: var(--color-text-light);
+}
+
+.profile-settings__delete {
+  min-height: var(--touch-min);
+  padding: var(--space-sm);
+  border: 2px solid #b3261e;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: #b3261e;
+  font-family: var(--font-family);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  cursor: pointer;
+}

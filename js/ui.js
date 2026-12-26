@@ -24,6 +24,28 @@ export function updateRoundCounter(current, total) {
   if (el) el.textContent = `${current} / ${total}`;
 }
 
+/** Update the running score. */
+export function updateScore(score) {
+  document.getElementById('score').textContent = Math.max(0, score);
+}
+
+/** Pulse the speaker button while the syllable plays. */
+export function setListening(listening) {
+  document.getElementById('btn-replay').classList.toggle('btn--listening', listening);
+}
+
+/** Fill the victory screen. */
+export function showResult(score, best, isRecord) {
+  document.getElementById('victory-icon').textContent = isRecord ? '🏆' : '⭐';
+  document.getElementById('victory-message').textContent = isRecord ? 'Neuer Rekord!' : 'Super!';
+  document.getElementById('victory-score').textContent = score;
+  const bestEl = document.getElementById('victory-best');
+  bestEl.textContent = `🏆 ${best}`;
+  bestEl.hidden = isRecord || best === 0;
+  createConfetti(document.getElementById('confetti-container'));
+  showScreen('screen-victory');
+}
+
 /** Create confetti particles in the given container. */
 export function createConfetti(container) {
   container.innerHTML = '';

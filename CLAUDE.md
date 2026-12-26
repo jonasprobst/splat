@@ -9,10 +9,24 @@
 1. **Round start:** 4-6 flies appear on screen, each displaying a unique randomly-generated syllable (consonant + vowel, e.g. "MO", "TA", "FU").
 2. **Prompt:** The game plays a recording of one of the visible syllables (see Audio).
 3. **Interaction:** The player taps/clicks a fly.
-   - **Correct:** Satisfying splat animation + sound effect. All other flies disappear. Next round begins.
-   - **Wrong:** The tapped fly buzzes and escapes (flies off screen). No penalty. Player can keep trying remaining flies.
-4. **Replay button:** A UI button lets the player re-hear the current syllable as many times as needed.
-5. **Victory:** After 10 correct splats, show a celebration/victory screen with option to play again.
+   - Flies only react once the syllable has been heard.
+   - **Correct:** Satisfying splat animation + sound effect (golden on a first try). All other flies disappear. Next round begins.
+   - **Wrong:** The tapped fly buzzes and says its own syllable. It stays, all flies swap places, then the target syllable repeats. This makes tapping every fly slow and pointless, and a mistake something to learn from.
+4. **Replay button:** A UI button lets the player re-hear the current syllable as many times as needed, without losing points.
+5. **Victory:** After 10 correct splats, show a celebration/victory screen with score, personal best and option to play again.
+
+## Scoring
+
+- Right fly: +100. Each wrong tap: -50, at most twice per round, so a round never scores below 0.
+- Small bonus for a quick answer without wrong taps: +50 within 3 s, +25 within 6 s. The clock starts when the syllable has finished playing and restarts on replay.
+- **Never show time or speed** (no timer, countdown or speed label). Time pressure invites guessing and is hard on children with attention or reading difficulties.
+- Compare children only with their own personal best. No shared ranking.
+
+## Profiles
+
+- Each child has a profile: name, colour, own settings, personal best. Stored in `localStorage` on the device only.
+- Players are picked on the title screen. Without a profile, "Play" first asks for a name.
+- Rename and delete are in the settings screen, which always edits the selected profile.
 
 ## Syllable Generation
 
@@ -34,14 +48,14 @@
   - all lowercase (e.g. "mo")
   - First Letter Cap (e.g. "Mo")
 - **Sound effects toggle:** On/Off switch for sound effects (does not affect voice/speech).
-- Settings are stored in `localStorage` so they persist between sessions.
+- Settings are saved per profile.
 
 ## Visual Design
 
 - **Style:** Minimal, goofy, cartoonish. Cute but not over-the-top. Age-appropriate (5-8).
 - **Flies:** Simple cartoon flies with expressive eyes, wings with subtle idle animation (buzzing/hovering). Syllable displayed on the fly's body/chest area.
 - **Splat effect:** Satisfying visual splat (e.g. colored splat mark) + sound.
-- **Escape effect:** Wrong fly buzzes away off-screen with a cheeky animation.
+- **Wrong effect:** Wrong fly shakes, then all flies swap places.
 - **Victory screen:** Fun celebration — confetti, stars, or similar. "Play again" button.
 - **Colors:** Bright, friendly palette. High contrast for readability on the syllable text.
 - **Font:** Specialised font for early learners as inclusive as possible (dislexia etc.).
@@ -72,6 +86,7 @@
   │   ├── main.css        # Global styles, variables, layout
   │   ├── game.css        # Game screen styles
   │   ├── settings.css    # Settings screen styles
+  │   ├── profiles.css    # Player picker and new player form
   │   └── victory.css     # Victory screen styles
   ├── js/
   │   ├── app.js          # Main entry, screen routing
@@ -80,7 +95,10 @@
   │   ├── syllables.js    # Syllable generation from consonant/vowel sets
   │   ├── speech.js       # Plays syllable recordings, SpeechSynthesis fallback
   │   ├── sound.js        # Sound effects (splat, buzz, victory)
-  │   ├── settings.js     # Settings screen logic, localStorage I/O
+  │   ├── score.js        # Scoring rules
+  │   ├── profiles.js     # Profiles and personal bests, localStorage I/O
+  │   ├── profile-ui.js   # Player picker, new player form, profile settings
+  │   ├── settings.js     # Settings validation and settings screen logic
   │   └── ui.js           # Shared UI helpers (screen transitions, etc.)
   ├── img/
   │   ├── fly.svg           # Fly body (without syllable text)
@@ -89,7 +107,7 @@
   ├── sounds/
   │   ├── syllables/        # One recording per syllable (e.g. mo.mp3)
   │   ├── splat.mp3         # Splat sound effect
-  │   ├── buzz.mp3          # Wrong fly escapes
+  │   ├── buzz.mp3          # Wrong fly
   │   └── victory.mp3       # Victory fanfare
   ├── manifest.json       # PWA manifest
   ├── sw.js               # Service worker for offline support
@@ -107,10 +125,11 @@
 
 ## Screens & Navigation
 
-1. **Title Screen** — Game logo, "Play" button, "Settings" gear icon. First tap unlocks audio context.
-2. **Game Screen** — Flies, replay-sound button, round counter (e.g. "3/10").
-3. **Victory Screen** — Celebration animation, final message, "Play Again" and "Home" buttons.
-4. **Settings Screen** — Consonant/vowel pickers, case mode toggle, "Back" button.
+1. **Title Screen** — Game logo, player picker, "Play" button, "Settings" gear icon. First tap unlocks audio context.
+2. **Game Screen** — Flies, replay-sound button, round counter (e.g. "3/10"), score.
+3. **Victory Screen** — Celebration animation, final message, score, personal best, "Play Again" and "Home" buttons.
+4. **New Player Screen** — Name and colour.
+5. **Settings Screen** — Consonant/vowel pickers, case mode toggle, profile name and delete, "Back" button.
 
 ## Coding Conventions
 

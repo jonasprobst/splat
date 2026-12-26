@@ -1,4 +1,4 @@
-const CACHE_NAME = 'splat-v3';
+const CACHE_NAME = 'splat-v4';
 
 // Keep in sync with js/syllables.js (not imported: older browsers lack module workers)
 const CONSONANTS = ['b', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'm', 'n', 'p', 'qu', 'r', 's', 'sch', 'st', 't', 'w', 'z'];
@@ -15,11 +15,15 @@ const ASSETS = [
   'css/game.css',
   'css/settings.css',
   'css/victory.css',
+  'css/profiles.css',
   'js/app.js',
   'js/game.js',
   'js/fly.js',
   'js/syllables.js',
   'js/speech.js',
+  'js/score.js',
+  'js/profiles.js',
+  'js/profile-ui.js',
   'js/sound.js',
   'js/settings.js',
   'js/ui.js',

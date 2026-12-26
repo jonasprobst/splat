@@ -2,6 +2,8 @@
  * Fly component: creation, positioning, animations, and interaction.
  */
 
+import { shuffleArray } from './syllables.js';
+
 /**
  * Create a fly DOM element.
  * Returns the element (not yet added to DOM).
@@ -35,12 +37,8 @@ export function createFly(syllable, onClick) {
   body.appendChild(text);
   fly.appendChild(body);
 
-  // Debounced tap handler
-  let tapped = false;
   fly.addEventListener('pointerdown', (e) => {
     e.preventDefault();
-    if (tapped) return;
-    tapped = true;
     onClick(syllable, fly);
   });
 
@@ -48,93 +46,80 @@ export function createFly(syllable, onClick) {
 }
 
 /**
- * Position flies within a container, avoiding overlap.
- * Uses a grid-based approach with jitter for natural placement.
+ * Position flies within a container without overlap.
+ * Uses the grid with the roomiest cells, plus jitter inside each cell.
  */
 export function positionFlies(flyElements, container) {
-  const rect = container.getBoundingClientRect();
-  const padding = 20;
+  const width = container.clientWidth;
+  const height = container.clientHeight;
   const flySize = flyElements[0]?.querySelector('.fly__body')?.offsetWidth || 90;
-  const spacing = flySize + 20;
+  const { cols, rows } = chooseGrid(flyElements.length, width, height);
+  const cellW = width / cols;
+  const cellH = height / rows;
+  const jitter = cellSize => (Math.random() - 0.5) * Math.max(0, cellSize - flySize - 16);
 
-  const availableW = rect.width - padding * 2 - flySize;
-  const availableH = rect.height - padding * 2 - flySize;
-
-  // Calculate grid
-  const cols = Math.max(2, Math.floor((availableW + 20) / spacing));
-  const rows = Math.max(2, Math.ceil(flyElements.length / cols));
-
-  const cellW = availableW / cols;
-  const cellH = availableH / Math.max(rows, 1);
-
-  // Shuffle positions for randomness
-  const positions = [];
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) {
-      positions.push({ row: r, col: c });
-    }
-  }
-
-  // Shuffle positions
-  for (let i = positions.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [positions[i], positions[j]] = [positions[j], positions[i]];
-  }
+  const cells = shuffleArray(Array.from({ length: cols * rows }, (_, i) => i));
 
   flyElements.forEach((fly, i) => {
-    const pos = positions[i];
-    const jitterX = (Math.random() - 0.5) * cellW * 0.3;
-    const jitterY = (Math.random() - 0.5) * cellH * 0.3;
-
-    const x = padding + pos.col * cellW + cellW / 2 - flySize / 2 + jitterX;
-    const y = padding + pos.row * cellH + cellH / 2 - flySize / 2 + jitterY;
-
-    // Clamp within bounds
-    fly.style.left = `${Math.max(padding, Math.min(x, availableW + padding))}px`;
-    fly.style.top = `${Math.max(padding, Math.min(y, availableH + padding))}px`;
+    const col = cells[i] % cols;
+    const row = Math.floor(cells[i] / cols);
+    fly.style.left = `${(col + 0.5) * cellW - flySize / 2 + jitter(cellW)}px`;
+    fly.style.top = `${(row + 0.5) * cellH - flySize / 2 + jitter(cellH)}px`;
   });
 }
 
+/** Grid that fits all flies and has the largest possible smallest cell side. */
+function chooseGrid(count, width, height) {
+  const grids = Array.from({ length: count }, (_, i) => ({ cols: i + 1, rows: Math.ceil(count / (i + 1)) }));
+  const cellSide = ({ cols, rows }) => Math.min(width / cols, height / rows);
+  return grids.reduce((best, grid) => (cellSide(grid) > cellSide(best) ? grid : best));
+}
+
+/** Move every fly to another fly's place. Resolves when they have landed. */
+export async function swapFlies(container) {
+  const flies = shuffleArray([...container.querySelectorAll('.fly')]);
+  const places = flies.map(fly => ({ left: fly.style.left, top: fly.style.top }));
+  flies.forEach((fly, i) => Object.assign(fly.style, places[(i + 1) % places.length]));
+  await new Promise(resolve => setTimeout(resolve, 700));
+}
+
+/** Float points up from a fly. */
+export function showPoints(flyEl, points) {
+  const el = document.createElement('span');
+  el.className = `points ${points > 0 ? 'points--plus' : 'points--minus'}`;
+  el.textContent = points > 0 ? `+${points}` : `−${-points}`;
+  flyEl.appendChild(el);
+  setTimeout(() => el.remove(), 1200);
+}
+
 /**
- * Animate a fly being splatted.
+ * Animate a fly being splatted, in gold for a first try.
  * Returns a Promise that resolves when animation completes.
  */
-export function animateSplat(flyEl) {
+export function animateSplat(flyEl, golden) {
   return new Promise(resolve => {
     flyEl.classList.remove('fly--idle');
     flyEl.classList.add('fly--splat');
+    flyEl.classList.toggle('fly--golden', golden);
     setTimeout(resolve, 500);
   });
 }
 
-/**
- * Animate a fly escaping (wrong answer).
- * Flies off in a random direction.
- * Returns a Promise that resolves when animation completes.
- */
-export function animateEscape(flyEl) {
+/** Shake a wrongly tapped fly. It stays in the game. */
+export function animateWrong(flyEl) {
   return new Promise(resolve => {
-    flyEl.classList.remove('fly--idle');
-    flyEl.classList.add('fly--escape');
-
-    // Pick a random exit direction
-    const angle = Math.random() * Math.PI * 2;
-    const distance = Math.max(window.innerWidth, window.innerHeight);
-    const tx = Math.cos(angle) * distance;
-    const ty = Math.sin(angle) * distance;
-
-    flyEl.style.transition = 'transform 0.5s ease-in, opacity 0.5s ease-in';
-    flyEl.style.transform = `translate(${tx}px, ${ty}px)`;
-    flyEl.style.opacity = '0';
-
-    setTimeout(resolve, 500);
+    flyEl.classList.add('fly--wrong');
+    setTimeout(() => {
+      flyEl.classList.remove('fly--wrong');
+      resolve();
+    }, 450);
   });
 }
 
 /** Fade out remaining flies between rounds. */
 export function fadeOutFlies(container) {
   return new Promise(resolve => {
-    const flies = container.querySelectorAll('.fly:not(.fly--splat):not(.fly--escape)');
+    const flies = container.querySelectorAll('.fly:not(.fly--splat)');
     flies.forEach(f => f.classList.add('fly--fade-out'));
     setTimeout(resolve, 350);
   });
