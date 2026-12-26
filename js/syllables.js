@@ -9,11 +9,32 @@ export const CONSONANTS = [
 
 export const VOWELS = ['A', 'E', 'I', 'O', 'U'];
 
-/** Letters with one clear sound of their own (letters mode). */
-export const LETTERS = [
-  'A', 'E', 'I', 'O', 'U',
-  'B', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'M', 'N', 'P', 'R', 'S', 'Sch', 'T', 'W', 'Z'
+/**
+ * New letters per stage (letters mode), in the order of the Kieler Leseaufbau:
+ * long vowels and sounds that can be stretched first, short stop sounds later.
+ */
+export const LETTER_STAGES = [
+  ['A', 'E', 'I', 'O', 'U', 'M', 'R', 'S'],
+  ['N', 'F', 'L'],
+  ['H', 'W', 'Z'],
+  ['P', 'T', 'K'],
+  ['B', 'D', 'G', 'Sch', 'J']
 ];
+
+/** Letters with one clear sound of their own, easiest first. */
+export const LETTERS = LETTER_STAGES.flat();
+
+/** All letters known at a stage (1-based): its new ones plus those of the stages before. */
+export function lettersUpToStage(stage) {
+  return LETTER_STAGES.slice(0, stage).flat();
+}
+
+/** The stage (1-based) that matches a selection exactly, or 0 for a custom selection. */
+export function matchingStage(letters) {
+  const isMatch = stageLetters =>
+    stageLetters.length === letters.length && stageLetters.every(letter => letters.includes(letter));
+  return LETTER_STAGES.findIndex((_, i) => isMatch(lettersUpToStage(i + 1))) + 1;
+}
 
 export const MODES = {
   letters: 'letters',

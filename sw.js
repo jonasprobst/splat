@@ -1,4 +1,4 @@
-const CACHE_NAME = 'splat-v5';
+const CACHE_NAME = 'splat-v6';
 
 // Keep in sync with js/syllables.js (not imported: older browsers lack module workers)
 const CONSONANTS = ['b', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'm', 'n', 'p', 'qu', 'r', 's', 'sch', 'st', 't', 'w', 'z'];

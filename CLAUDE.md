@@ -22,6 +22,21 @@
 - 22 letters with one clear sound: A, E, I, O, U, B, D, F, G, H, J, K, L, M, N, P, R, S, Sch, T, W, Z. Not C, Q, V, X, Y.
 - Letters that sound almost the same (B/P, D/T, G/K, M/N) never compete: when one is the target, the other does not appear.
 
+### Stages
+
+Five stages for parents, each adding letters to the ones before. Order of the Kieler Leseaufbau (Dummer-Smoch & Hackethal; table in the [LEVUMI handbook](https://eldorado.tu-dortmund.de/bitstream/2003/36024/1/F%c3%b6rderans%c3%a4tze_Lehrerhandbuch%20LEVUMI.PDF), TU Dortmund), limited to our 22 letters:
+
+| Stage | New letters | Total |
+|---|---|---|
+| 1 | A, E, I, O, U, M, R, S | 8 |
+| 2 | N, F, L | 11 |
+| 3 | H, W, Z | 14 |
+| 4 | P, T, K | 17 |
+| 5 | B, D, G, Sch, J | 22 |
+
+- Long vowels and sounds that can be stretched come first, short stop sounds later. Letters that sound alike are always in different stages.
+- Stage 1 is the default. A stage only fills the letter picker; any other selection shows as "Eigene Auswahl".
+
 ## Scoring
 
 - Right fly: +100. Each wrong tap: -50, at most twice per round, so a round never scores below 0.
@@ -48,7 +63,8 @@
 ## Settings Screen
 
 - **Mode:** Buchstaben or Silben (default). Only the pickers of the chosen mode are shown.
-- **Letter picker** (letters mode): the 22 letters above. At least 3 must be selected.
+- **Stage** (letters mode): 1-5, fills the letter picker.
+- **Letter picker** (letters mode): the 22 letters above, easiest first. At least 3 must be selected.
 - **Consonant picker:** Toggle individual German consonants and digraphs: B, D, F, G, H, J, K, L, M, N, P, Qu, R, S, Sch, St, T, W, Z. At least 3 must be selected.
 - **Vowel picker:** Toggle individual vowels (A, E, I, O, U). At least 1 must be selected.
 - For each picker, there is a select all/ deselect button.

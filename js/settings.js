@@ -2,7 +2,9 @@
  * Settings validation and settings screen logic. Settings are saved per profile (profiles.js).
  */
 
-import { CONSONANTS, VOWELS, LETTERS, MODES, CASE_MODES } from './syllables.js';
+import {
+  CONSONANTS, VOWELS, LETTERS, LETTER_STAGES, MODES, CASE_MODES, lettersUpToStage, matchingStage
+} from './syllables.js';
 
 const LEGACY_STORAGE_KEY = 'splat-settings';
 
@@ -12,14 +14,14 @@ const MIN_LETTERS = 3;
 
 /** Turn stored settings into valid ones, filling gaps with defaults. Always returns fresh arrays. */
 export function normalizeSettings(stored) {
-  const pick = (items, allowed, min) => {
+  const pick = (items, allowed, min, fallback = allowed) => {
     const valid = Array.isArray(items) ? items.filter(item => allowed.includes(item)) : [];
-    return valid.length >= min ? valid : [...allowed];
+    return valid.length >= min ? valid : [...fallback];
   };
 
   return {
     mode: Object.values(MODES).includes(stored?.mode) ? stored.mode : MODES.syllables,
-    letters: pick(stored?.letters, LETTERS, MIN_LETTERS),
+    letters: pick(stored?.letters, LETTERS, MIN_LETTERS, lettersUpToStage(1)),
     consonants: pick(stored?.consonants, CONSONANTS, MIN_CONSONANTS),
     vowels: pick(stored?.vowels, VOWELS, MIN_VOWELS),
     caseMode: Object.values(CASE_MODES).includes(stored?.caseMode) ? stored.caseMode : CASE_MODES.upper,
@@ -58,18 +60,11 @@ export function renderSettings(container, settings, onChange) {
     }
   ));
 
-  // --- Letter picker ---
-  const letterSection = createPicker(
-    'Buchstaben',
-    LETTERS,
-    settings.letters,
-    MIN_LETTERS,
-    `Mindestens ${MIN_LETTERS}`,
-    (selected) => {
-      settings.letters = selected;
-      onChange(settings);
-    }
-  );
+  // --- Letter stages and picker ---
+  const letterSection = createLetterSection(settings.letters, (selected) => {
+    settings.letters = selected;
+    onChange(settings);
+  });
   container.appendChild(letterSection);
 
   // --- Consonant picker ---
@@ -154,6 +149,54 @@ export function renderSettings(container, settings, onChange) {
   switchLabel.appendChild(slider);
   soundSection.appendChild(switchLabel);
   container.appendChild(soundSection);
+}
+
+/** Stage buttons plus letter picker. A stage fills the picker, which can still be changed by hand. */
+function createLetterSection(letters, onSelect) {
+  const section = document.createElement('div');
+  section.className = 'stages';
+  const stageHolder = document.createElement('div');
+  const pickerHolder = document.createElement('div');
+  section.append(stageHolder, pickerHolder);
+
+  const showStage = (selected) => {
+    const stage = matchingStage(selected);
+    const toggle = createToggle(
+      'Stufe',
+      LETTER_STAGES.map((_, i) => ({ value: i + 1, label: `${i + 1}` })),
+      stage,
+      (newStage) => {
+        const stageLetters = lettersUpToStage(newStage);
+        showStage(stageLetters);
+        showPicker(stageLetters);
+        onSelect([...stageLetters]);
+      }
+    );
+    const hint = document.createElement('p');
+    hint.className = 'stages__hint';
+    hint.textContent = stage
+      ? `Neu in Stufe ${stage}: ${LETTER_STAGES[stage - 1].join(', ')}`
+      : 'Eigene Auswahl';
+    stageHolder.replaceChildren(toggle, hint);
+  };
+
+  const showPicker = (selected) => {
+    pickerHolder.replaceChildren(createPicker(
+      'Buchstaben',
+      LETTERS,
+      [...selected],
+      MIN_LETTERS,
+      `Mindestens ${MIN_LETTERS}`,
+      (picked) => {
+        showStage(picked);
+        onSelect(picked);
+      }
+    ));
+  };
+
+  showStage(letters);
+  showPicker(letters);
+  return section;
 }
 
 /** Create a labelled row of buttons of which one is selected. */

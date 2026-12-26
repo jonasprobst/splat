@@ -211,3 +211,16 @@
 .sound-toggle__input:checked + .sound-toggle__slider::before {
   transform: translateX(24px);
 }
+
+/* === Letter Stages === */
+.stages {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.stages__hint {
+  margin-top: var(--space-sm);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-light);
+}
