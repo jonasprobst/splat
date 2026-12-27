@@ -6,6 +6,7 @@ import { initScreens, showScreen, showResult, clearConfetti } from './ui.js';
 import { initSpeech } from './speech.js';
 import { initAudio, setSoundEnabled, playVictory } from './sound.js';
 import { renderSettings } from './settings.js';
+import { flyPicture } from './fly.js';
 import { startGame, replaySyllable } from './game.js';
 import {
   loadProfiles, saveProfiles, activeProfile, addProfile, removeProfile, recordScore, bestKey
@@ -28,6 +29,7 @@ function init() {
   onTap('btn-back', showTitle);
   onTap('btn-profile-back', showTitle);
 
+  document.getElementById('title-fly').innerHTML = flyPicture();
   openProfileForm = initProfileForm(document.getElementById('profile-form'), onCreateProfile);
   showTitle();
 }

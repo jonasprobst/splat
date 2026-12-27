@@ -40,14 +40,14 @@
 
 .victory__message {
   font-size: clamp(2.25rem, 9vmin, 4.5rem);
-  font-weight: 800;
+  font-weight: 700;
   color: var(--color-secondary);
   text-shadow: 2px 2px 0 var(--color-accent);
 }
 
 .victory__score {
   font-size: clamp(2.5rem, 12vmin, 5rem);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1;
 }
 

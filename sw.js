@@ -1,5 +1,5 @@
 // Release number. Keep in sync with the version shown in index.html
-const CACHE_NAME = 'splat-v2.1.0';
+const CACHE_NAME = 'splat-v2.2.0';
 
 // Keep in sync with js/syllables.js (not imported: older browsers lack module workers)
 const CONSONANTS = ['b', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'm', 'n', 'p', 'qu', 'r', 's', 'sch', 'st', 't', 'w', 'z'];
@@ -30,8 +30,21 @@ const ASSETS = [
   'js/sound.js',
   'js/settings.js',
   'js/ui.js',
-  'img/fly.svg',
-  'img/fly-splat.svg',
+  'fonts/andika-400.woff2',
+  'fonts/andika-700.woff2',
+  'img/fly-body.webp',
+  'img/fly-giggle.webp',
+  'img/fly-wing.webp',
+  'img/splat-1.webp',
+  'img/splat-2.webp',
+  'img/splat-3.webp',
+  'img/splat-gold-1.webp',
+  'img/splat-gold-2.webp',
+  'img/splat-gold-3.webp',
+  'sounds/splat.mp3',
+  'sounds/giggle.mp3',
+  'sounds/swarm.mp3',
+  'sounds/hum.mp3',
   'manifest.json',
   ...SYLLABLE_CLIPS,
   ...LETTER_CLIPS

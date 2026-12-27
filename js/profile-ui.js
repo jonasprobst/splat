@@ -2,6 +2,7 @@
  * Profile UI: player picker (title screen), new player form, profile section in settings.
  */
 
+import { flyPicture } from './fly.js';
 import { PROFILE_COLORS, MAX_NAME_LENGTH, MAX_PROFILES, cleanName, currentBest } from './profiles.js';
 
 /** Render the player picker. */
@@ -37,7 +38,7 @@ function createPlayerButton(name, color) {
   const avatar = document.createElement('span');
   avatar.className = 'player__avatar';
   avatar.style.background = color;
-  avatar.innerHTML = '<img src="img/fly.svg" alt="" draggable="false">';
+  avatar.innerHTML = `<span class="fly-picture">${flyPicture()}</span>`;
 
   const label = document.createElement('span');
   label.className = 'player__name';
@@ -62,7 +63,7 @@ export function initProfileForm(form, onCreate) {
     btn.className = 'profile-form__color';
     btn.style.background = value;
     btn.setAttribute('aria-label', `Farbe ${i + 1}`);
-    btn.innerHTML = '<img src="img/fly.svg" alt="" draggable="false">';
+    btn.innerHTML = `<span class="fly-picture">${flyPicture()}</span>`;
     btn.addEventListener('click', () => selectColor(value));
     colors.appendChild(btn);
     return btn;

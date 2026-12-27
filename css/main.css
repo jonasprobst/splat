@@ -1,4 +1,19 @@
 /* === Design Tokens === */
+/* Andika: made for beginning readers. Bundled, so it also works offline */
+@font-face {
+  font-family: 'Andika';
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/andika-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Andika';
+  font-weight: 700;
+  font-display: swap;
+  src: url('../fonts/andika-700.woff2') format('woff2');
+}
+
 :root {
   /* Colors */
   --color-bg: #f0f7ee;
@@ -14,7 +29,7 @@
   --color-shadow: rgba(0, 0, 0, 0.15);
 
   /* Typography */
-  --font-family: 'Atkinson Hyperlegible Mono', 'Arial', sans-serif;
+  --font-family: 'Andika', 'Arial', sans-serif;
   --font-size-xs: clamp(0.75rem, 2vw, 0.875rem);
   --font-size-sm: clamp(0.875rem, 2.5vw, 1rem);
   --font-size-md: clamp(1rem, 3vw, 1.25rem);
@@ -179,7 +194,7 @@ body {
 
 .title__logo {
   font-size: var(--font-size-xxl);
-  font-weight: 800;
+  font-weight: 700;
   color: var(--color-secondary);
   text-shadow:
     3px 3px 0 var(--color-accent),
@@ -188,14 +203,9 @@ body {
   transform: rotate(-3deg);
 }
 
-.title__fly-decoration {
-  width: clamp(100px, 25vw, 160px);
+.title__fly {
+  --fly-size: clamp(90px, 22vw, 140px);
   animation: title-fly-hover 2s ease-in-out infinite;
-}
-
-.title__fly-img {
-  width: 100%;
-  height: auto;
 }
 
 .title__buttons {

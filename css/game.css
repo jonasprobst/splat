@@ -1,4 +1,9 @@
 /* === Game Screen === */
+/* Splats may reach beyond the game area, but not beyond the screen */
+#screen-game {
+  overflow: hidden;
+}
+
 .game {
   display: flex;
   flex-direction: column;
@@ -28,7 +33,7 @@
 .game__area {
   flex: 1;
   position: relative;
-  overflow: hidden;
+  z-index: 1;
   padding: var(--space-md);
 }
 
@@ -39,152 +44,211 @@
   padding: var(--space-sm) var(--space-md) var(--space-md);
 }
 
-/* === Fly === */
-.fly {
-  position: absolute;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: left 600ms ease-in-out, top 600ms ease-in-out;
-  -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
-  z-index: 2;
-}
-
+/* === Fly Picture (wings and body, sized by --fly-size) === */
+.fly-picture,
 .fly__body {
+  display: block;
   position: relative;
-  width: clamp(70px, 18vw, 110px);
-  height: clamp(70px, 18vw, 110px);
+  flex: none;
+  width: var(--fly-size);
+  height: var(--fly-size);
 }
 
-.fly__image {
+.fly__wings,
+.fly__character {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.fly__face {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
+  object-fit: contain;
+}
+
+.fly__face--giggle {
+  visibility: hidden;
+}
+
+.fly__wing {
+  position: absolute;
+  top: 24%;
+  left: 53%;
+  width: 62%;
+  opacity: 0.85;
+  transform: rotate(-20deg);
+  transform-origin: 0 50%;
+}
+
+.fly__wing--left {
+  left: -15%;
+  transform: rotate(20deg) scaleX(-1);
+  transform-origin: 50% 50%;
+}
+
+/* === Fly in the Game === */
+.fly {
+  --fly-size: clamp(70px, 18vw, 110px);
+  position: absolute;
+  z-index: 2;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
 .fly__syllable {
   position: absolute;
-  top: 50%;
+  top: 66%;
   left: 50%;
-  transform: translate(-50%, -35%);
+  transform: translate(-50%, -50%);
+  color: #1d2528;
+  text-shadow: 0 0 3px #fffaf0, 0 0 3px #fffaf0;
   font-family: var(--font-family);
-  font-size: clamp(1.4rem, 5vw, 2.2rem);
-  font-weight: 800;
-  color: #ffffff;
-  text-shadow:
-    -1.5px -1.5px 0 #2d3436,
-     1.5px -1.5px 0 #2d3436,
-    -1.5px  1.5px 0 #2d3436,
-     1.5px  1.5px 0 #2d3436,
-     0      2px   4px rgba(0,0,0,0.4);
-  text-align: center;
-  pointer-events: none;
+  font-weight: 700;
   line-height: 1;
   white-space: nowrap;
 }
 
-.fly__syllable--letter {
-  font-size: clamp(2.1rem, 8vw, 3.2rem);
+.fly__body {
+  animation: fly-drift 3.1s ease-in-out var(--fly-delay) infinite;
 }
 
-.fly__splat-image {
-  width: 100%;
-  height: 100%;
-  display: none;
+.fly__body .fly__character {
+  animation: fly-breathe 1.1s ease-in-out var(--fly-delay) infinite alternate;
+  transform-origin: 50% 90%;
 }
 
-/* === Fly Animations === */
-.fly--idle {
-  animation: fly-hover 2s ease-in-out infinite;
+.fly__body .fly__wing,
+.title__fly .fly__wing {
+  animation: fly-flap 0.07s linear infinite alternate;
 }
 
-.fly--idle:nth-child(2) { animation-delay: -0.3s; }
-.fly--idle:nth-child(3) { animation-delay: -0.7s; }
-.fly--idle:nth-child(4) { animation-delay: -1.1s; }
-.fly--idle:nth-child(5) { animation-delay: -1.5s; }
-.fly--idle:nth-child(6) { animation-delay: -0.5s; }
-
-@keyframes fly-hover {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-8px);
-  }
+.fly__body .fly__wing--left,
+.title__fly .fly__wing--left {
+  animation-name: fly-flap-left;
 }
 
-/* Wing buzz via SVG animation is handled inline, but add a subtle CSS rotation */
-.fly--idle .fly__body {
-  animation: fly-wobble 0.6s ease-in-out infinite alternate;
+.game__area--swarming .fly__body .fly__wing {
+  animation-duration: 0.04s;
 }
 
-@keyframes fly-wobble {
-  0% { transform: rotate(-1.5deg); }
-  100% { transform: rotate(1.5deg); }
+@keyframes fly-drift {
+  0%, 100% { transform: translate(0, 0) rotate(-2deg); }
+  25% { transform: translate(5px, -7px) rotate(1deg); }
+  50% { transform: translate(0, -3px) rotate(2.5deg); }
+  75% { transform: translate(-5px, -9px) rotate(0); }
 }
 
-/* Splat */
+@keyframes fly-breathe {
+  from { transform: scale(1, 1); }
+  to { transform: scale(1.03, 0.97); }
+}
+
+@keyframes fly-flap {
+  from { transform: rotate(-34deg); }
+  to { transform: rotate(-6deg) scaleY(0.75); }
+}
+
+@keyframes fly-flap-left {
+  from { transform: rotate(34deg) scaleX(-1); }
+  to { transform: rotate(6deg) scale(-1, 0.75); }
+}
+
+/* Wrong fly: giggles, then stays in the game */
+.fly--giggle {
+  z-index: 5;
+}
+
+.fly--giggle .fly__face {
+  visibility: hidden;
+}
+
+.fly--giggle .fly__face--giggle {
+  visibility: visible;
+}
+
+.fly--giggle .fly__body .fly__character {
+  animation: fly-giggle 0.16s ease-in-out infinite alternate;
+}
+
+@keyframes fly-giggle {
+  from { transform: translateY(0) rotate(-4deg) scale(1.04, 0.96); }
+  to { transform: translateY(-7px) rotate(4deg) scale(0.97, 1.05); }
+}
+
+/* === Splat === */
 .fly--splat {
-  animation: none;
   z-index: 10;
-}
-
-.fly--splat .fly__image {
-  display: none;
-}
-
-.fly--splat .fly__splat-image {
-  display: block;
-}
-
-.fly--splat .fly__syllable {
-  display: none;
+  pointer-events: none;
 }
 
 .fly--splat .fly__body {
-  animation: splat-pop 400ms ease-out forwards;
+  animation: none;
+}
+
+.fly--splat .fly__character,
+.fly--splat .fly__wings {
+  display: none;
+}
+
+.splat {
+  position: absolute;
+  top: 58%;
+  left: 50%;
+}
+
+.splat__image {
+  display: block;
+  width: 100%;
+  animation: splat-pop 0.38s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+.splat--runs .splat__image {
+  animation:
+    splat-pop 0.38s cubic-bezier(0.2, 1.6, 0.4, 1) both,
+    splat-run 1.1s 0.3s ease-in forwards;
 }
 
 @keyframes splat-pop {
-  0% {
-    transform: scale(1);
-    opacity: 1;
-  }
-  30% {
-    transform: scale(1.4);
-    opacity: 1;
-  }
-  100% {
-    transform: scale(1.2);
-    opacity: 0.7;
-  }
+  0% { transform: scale(0.4, 0.3); }
+  45% { transform: scale(1.14, 0.9); }
+  100% { transform: scale(1); }
 }
 
-/* First try: golden splat */
-.fly--golden .fly__splat-image {
-  filter: sepia(1) saturate(6) hue-rotate(5deg) brightness(1.25);
+@keyframes splat-run {
+  to { transform: scale(1, 1.1); }
 }
 
-/* Wrong fly: shakes, then stays in the game */
-.fly--wrong .fly__body {
-  animation: fly-buzz-fast 0.08s linear infinite alternate;
+.drop {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 12;
+  border-radius: 50%;
+  background: #7fa531;
 }
 
-@keyframes fly-buzz-fast {
-  0% { transform: translateX(-4px) rotate(-6deg); }
-  100% { transform: translateX(4px) rotate(6deg); }
+.drop--gold {
+  background: #ffc21a;
+}
+
+.drop--star {
+  border-radius: 0;
+  clip-path: polygon(50% 0, 62% 36%, 100% 38%, 70% 60%, 80% 98%, 50% 76%, 20% 98%, 30% 60%, 0 38%, 38% 36%);
 }
 
 /* Points floating up from a fly */
 .points {
   position: absolute;
-  top: 0;
+  top: -1.4em;
   left: 50%;
   z-index: 20;
   font-size: var(--font-size-lg);
-  font-weight: 800;
+  font-weight: 700;
+  text-shadow: 0 0 4px #fff, 0 0 4px #fff;
   white-space: nowrap;
   pointer-events: none;
   animation: points-float 1.1s ease-out forwards;
@@ -209,31 +273,20 @@
   to { transform: scale(1.15); }
 }
 
-/* Fade out remaining flies between rounds */
-.fly--fade-out {
-  animation: fade-out 300ms ease-out forwards;
-  pointer-events: none;
-}
-
-@keyframes fade-out {
-  to {
-    opacity: 0;
-    transform: scale(0.8);
-  }
-}
-
 /* === Responsive === */
 @media (min-width: 600px) and (orientation: landscape) {
-  .fly__body {
-    width: clamp(90px, 12vw, 130px);
-    height: clamp(90px, 12vw, 130px);
+  .fly {
+    --fly-size: clamp(84px, min(12vw, 25vh), 130px);
   }
+}
 
-  .fly__syllable {
-    font-size: clamp(1.6rem, 3.5vw, 2.4rem);
-  }
-
-  .fly__syllable--letter {
-    font-size: clamp(2.4rem, 5.5vw, 3.6rem);
+@media (prefers-reduced-motion: reduce) {
+  .fly__body,
+  .fly__body .fly__character,
+  .fly__body .fly__wing,
+  .title__fly,
+  .title__fly .fly__wing,
+  .splat .splat__image {
+    animation: none;
   }
 }

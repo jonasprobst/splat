@@ -47,9 +47,8 @@
   font-size: 2.5rem;
 }
 
-.player__avatar img {
-  width: 54px;
-  height: 60px;
+.player__avatar .fly-picture {
+  --fly-size: 50px;
 }
 
 .player--add .player__avatar {
@@ -118,6 +117,10 @@
 }
 
 .profile-form__color {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
   width: 52px;
   height: 52px;
   border: 4px solid transparent;
@@ -125,9 +128,8 @@
   cursor: pointer;
 }
 
-.profile-form__color img {
-  width: 30px;
-  height: 34px;
+.profile-form__color .fly-picture {
+  --fly-size: 30px;
 }
 
 .profile-form__color[aria-pressed="true"] {

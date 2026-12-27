@@ -5,15 +5,17 @@
 import { buildGamePool, pickRoundSyllables, randomFlyCount } from './syllables.js';
 import { speak } from './speech.js';
 import { hitPoints, wrongPenalty } from './score.js';
-import { playSplat, playBuzz } from './sound.js';
+import { playSplat, playGiggle, playSwarm, startHum, stopHum, duckHum } from './sound.js';
 import {
-  createFly, positionFlies, animateSplat, animateWrong, swapFlies, fadeOutFlies, clearFlies, showPoints
+  createFly, positionFlies, flyIn, swapFlies, flyAway, clearFlies, animateSplat, setGiggling, showPoints, preloadSplats
 } from './fly.js';
 import { updateRoundCounter, updateScore, setListening } from './ui.js';
 
 const TOTAL_ROUNDS = 10;
 /** Never leave the flies locked for longer than this if a sound fails to end. */
 const MAX_SPEAK_MS = 3000;
+/** A wrong fly says its own syllable a bit higher than the voice that gives the task. */
+const FLY_VOICE_RATE = 1.2;
 
 let state = null;
 
@@ -31,9 +33,12 @@ export function startGame(settings, onFinish) {
     correctSyllable: null,
     wrongTaps: 0,
     acceptTaps: false,
-    heardAt: null
+    heardAt: null,
+    thinkingMs: 0
   };
 
+  preloadSplats();
+  startHum();
   updateScore(0);
   nextRound();
 }
@@ -44,6 +49,7 @@ async function nextRound() {
   clearFlies(gameArea());
 
   if (state.currentRound > TOTAL_ROUNDS) {
+    stopHum();
     state.onFinish(Math.max(0, state.score));
     return;
   }
@@ -53,20 +59,27 @@ async function nextRound() {
   const { correct, all } = pickRoundSyllables(state.pool, randomFlyCount(), state.caseMode);
   state.correctSyllable = correct;
   state.wrongTaps = 0;
+  state.heardAt = null;
+  state.thinkingMs = 0;
 
   // Add to DOM first (so we can measure sizes for positioning)
   const flies = all.map(syllable => createFly(syllable, handleFlyTap));
   gameArea().append(...flies);
   positionFlies(flies, gameArea());
 
-  await wait(400);
+  playSwarm(0.35);
+  await flyIn(gameArea());
   await playTarget();
   state.acceptTaps = true;
 }
 
-/** Say the target syllable. The hidden bonus clock starts once it has been heard. */
+/**
+ * Say the target syllable. The hidden bonus clock runs only after it has been heard.
+ * A replay pauses the clock: listening again costs nothing, but does not win time back either.
+ */
 async function playTarget() {
   const round = state.currentRound;
+  state.thinkingMs = thinkingTime();
   state.heardAt = null;
   setListening(true);
   const finished = await say(state.correctSyllable);
@@ -75,9 +88,17 @@ async function playTarget() {
   state.heardAt = performance.now();
 }
 
+/** Time the player had to answer in this round, without the time spent listening. */
+function thinkingTime() {
+  return state.thinkingMs + (state.heardAt === null ? 0 : performance.now() - state.heardAt);
+}
+
 /** Speak with a time limit. Resolves false if a newer request took over. */
-function say(syllable) {
-  return Promise.race([speak(syllable), wait(MAX_SPEAK_MS).then(() => true)]);
+async function say(syllable, rate) {
+  duckHum(true);
+  const finished = await Promise.race([speak(syllable, rate), wait(MAX_SPEAK_MS).then(() => true)]);
+  if (finished) duckHum(false);
+  return finished;
 }
 
 /** Handle a fly being tapped. */
@@ -94,30 +115,32 @@ function handleFlyTap(syllable, flyEl) {
 
 /** Right fly: splat, points, next round. A first try splats golden. */
 async function handleHit(flyEl) {
-  const elapsed = state.heardAt === null ? 0 : performance.now() - state.heardAt;
-  const points = hitPoints(state.wrongTaps, elapsed);
+  const points = hitPoints(state.wrongTaps, thinkingTime());
   state.score += points;
 
   playSplat();
   showPoints(flyEl, points);
   updateScore(state.score);
   await animateSplat(flyEl, state.wrongTaps === 0);
-  await fadeOutFlies(gameArea());
-  await wait(600);
+  await flyAway(gameArea());
+  await wait(250);
   nextRound();
 }
 
-/** Wrong fly: it says its own syllable, all flies swap places, then the target repeats. */
+/** Wrong fly: it giggles and says its own syllable, all flies swap places, then the target repeats. */
 async function handleWrong(syllable, flyEl) {
   state.wrongTaps++;
   const penalty = wrongPenalty(state.wrongTaps);
   state.score -= penalty;
 
-  playBuzz();
+  playGiggle();
+  setGiggling(flyEl, true);
   if (penalty) showPoints(flyEl, -penalty);
   updateScore(state.score);
-  await animateWrong(flyEl);
-  await say(syllable);
+  await wait(750);
+  await say(syllable, FLY_VOICE_RATE);
+  playSwarm();
+  setTimeout(() => setGiggling(flyEl, false), 500);
   await swapFlies(gameArea());
   await playTarget();
   state.acceptTaps = true;

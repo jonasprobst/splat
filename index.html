@@ -10,9 +10,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="img/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="img/icon.svg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:ital,wght@0,200..800;1,200..800&display=swap" rel="stylesheet">
+  <link rel="preload" href="fonts/andika-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/main.css">
   <link rel="stylesheet" href="css/game.css">
   <link rel="stylesheet" href="css/settings.css">
@@ -26,9 +24,7 @@
     <div class="title">
       <h1 class="title__logo">Splat!</h1>
       <div id="players" class="players" role="group" aria-label="Wer spielt?"></div>
-      <div id="title-fly" class="title__fly-decoration" aria-hidden="true">
-        <img src="img/fly.svg" alt="" class="title__fly-img">
-      </div>
+      <div id="title-fly" class="fly-picture title__fly" aria-hidden="true"></div>
       <div class="title__buttons">
         <button id="btn-play" class="btn btn--primary btn--large" aria-label="Spielen">
           <span class="btn__icon" aria-hidden="true">&#9654;</span>
@@ -40,7 +36,7 @@
         </button>
       </div>
     </div>
-    <p class="version">v2.1.0</p>
+    <p class="version">v2.2.0</p>
   </section>
 
   <!-- Game Screen -->

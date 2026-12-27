@@ -11,7 +11,7 @@
 3. **Interaction:** The player taps/clicks a fly.
    - Flies only react once the syllable has been heard.
    - **Correct:** Satisfying splat animation + sound effect (golden on a first try). All other flies disappear. Next round begins.
-   - **Wrong:** The tapped fly buzzes and says its own syllable. It stays, all flies swap places, then the target syllable repeats. This makes tapping every fly slow and pointless, and a mistake something to learn from.
+   - **Wrong:** The tapped fly giggles and says its own syllable in a slightly higher voice (rate 1.2). It stays, all flies swarm in a circle and land in new places, then the target syllable repeats. This makes tapping every fly slow and pointless, and a mistake something to learn from.
 4. **Replay button:** A UI button lets the player re-hear the current syllable as many times as needed, without losing points.
 5. **Victory:** After 10 correct splats, show a celebration/victory screen with score, personal best and option to play again.
 
@@ -40,7 +40,7 @@ Five stages for parents, each adding letters to the ones before. Order of the Ki
 ## Scoring
 
 - Right fly: +100. Each wrong tap: -50, at most twice per round, so a round never scores below 0.
-- Small bonus for a quick answer without wrong taps: +50 within 3 s, +25 within 6 s. The clock starts when the syllable has finished playing and restarts on replay.
+- Bonus for a quick answer without wrong taps: up to +100, falling smoothly (2 s: +69, 4 s: +42, 8 s: +15), so an all-golden game can still be improved. The clock runs only after the syllable has been heard. A replay pauses it, but does not reset it.
 - **Never show time or speed** (no timer, countdown or speed label). Time pressure invites guessing and is hard on children with attention or reading difficulties.
 - Compare children only with their own personal best. No shared ranking.
 
@@ -78,20 +78,21 @@ Five stages for parents, each adding letters to the ones before. Order of the Ki
 
 ## Visual Design
 
-- **Style:** Minimal, goofy, cartoonish. Cute but not over-the-top. Age-appropriate (5-8).
-- **Flies:** Simple cartoon flies with expressive eyes, wings with subtle idle animation (buzzing/hovering). Syllable displayed on the fly's body/chest area.
-- **Splat effect:** Satisfying visual splat (e.g. colored splat mark) + sound.
-- **Wrong effect:** Wrong fly shakes, then all flies swap places.
+- **Style:** Minimal, goofy, cartoonish clay figures. Cute but not over-the-top. Age-appropriate (5-8).
+- **Flies:** Simple cartoon flies with expressive eyes, fast wings, gentle drifting. Syllable in dark text on the light belly, always small enough to leave space around it.
+- **Splat effect:** One of three clay splats (squashed, running down, flung sideways), never the same twice in a row, with drops + sound. Gold on a first try. About as big as the fly and never cut off by the screen edge.
+- **Wrong effect:** Wrong fly giggles, then all flies swarm.
+- **Reduced motion:** With `prefers-reduced-motion`, flies change places without flying.
 - **Victory screen:** Fun celebration — confetti, stars, or similar. "Play again" button.
 - **Colors:** Bright, friendly palette. High contrast for readability on the syllable text.
-- **Font:** Specialised font for early learners as inclusive as possible (dislexia etc.).
+- **Font:** Andika (SIL, Open Font License), made for beginning readers: simple a and g, clearly different I, l and 1. Bundled in `/fonts/` so it works offline.
 
 ## Images
 
-- All visual assets live in `/img/` as SVG files.
-- The game renders flies by compositing the SVG image + overlaid syllable text (HTML/CSS, not baked into the SVG).
-- This keeps images swappable — a designer can replace the SVGs without touching code.
-- Initial SVGs are generated inline or as simple vector files for the prototype.
+- All visual assets live in `/img/` as WebP files with a transparent background. The app icon is an SVG.
+- The game renders flies from separate pictures (body, giggling body, one wing used twice) + overlaid syllable text (HTML/CSS, not baked in). `flyPicture()` in `fly.js` is also used for the players and the title screen.
+- This keeps images swappable: replace a file, keep its name. Body and giggling body must have the same size and outline.
+- Made with Nano Banana on fal. Edit the existing body picture to get matching new ones.
 
 ## Layout & Responsiveness
 
@@ -117,25 +118,30 @@ Five stages for parents, each adding letters to the ones before. Order of the Ki
   ├── js/
   │   ├── app.js          # Main entry, screen routing
   │   ├── game.js         # Game logic, round management
-  │   ├── fly.js          # Fly component (render, animate, events)
+  │   ├── fly.js          # Fly component (render, flight paths, splats)
   │   ├── syllables.js    # Syllable and letter pools, rounds, recording paths
   │   ├── speech.js       # Plays syllable recordings, SpeechSynthesis fallback
-  │   ├── sound.js        # Sound effects (splat, buzz, victory)
+  │   ├── sound.js        # Sound effects and background hum
   │   ├── score.js        # Scoring rules
   │   ├── profiles.js     # Profiles and personal bests, localStorage I/O
   │   ├── profile-ui.js   # Player picker, new player form, profile settings
   │   ├── settings.js     # Settings validation and settings screen logic
   │   └── ui.js           # Shared UI helpers (screen transitions, etc.)
+  ├── fonts/              # Andika and its licence
   ├── img/
-  │   ├── fly.svg           # Fly body (without syllable text)
-  │   ├── fly-splat.svg     # Splatted fly
-  │   └── ...               # Replaceable by a designer
+  │   ├── fly-body.webp     # Fly without wings and syllable text
+  │   ├── fly-giggle.webp   # Same fly, laughing
+  │   ├── fly-wing.webp     # Right wing, mirrored for the left
+  │   ├── splat-1.webp      # Splats 1-3, and splat-gold-1 to 3
+  │   └── icon.svg          # App icon
   ├── sounds/
   │   ├── letters/          # One recording per letter sound (e.g. m.mp3)
   │   ├── syllables/        # One recording per syllable (e.g. mo.mp3)
   │   ├── splat.mp3         # Splat sound effect
-  │   ├── buzz.mp3          # Wrong fly
-  │   └── victory.mp3       # Victory fanfare
+  │   ├── giggle.mp3        # Wrong fly
+  │   ├── swarm.mp3         # Flies coming in or changing places
+  │   ├── hum.mp3           # Background hum, seamless loop made from swarm.mp3
+  │   └── victory.mp3       # Victory fanfare (optional, generated if missing)
   ├── manifest.json       # PWA manifest
   ├── sw.js               # Service worker for offline support
   └── CLAUDE.md
@@ -148,7 +154,8 @@ Five stages for parents, each adding letters to the ones before. Order of the Ki
 - **Voice:** One recording per syllable in `/sounds/syllables/` (94 MP3 files) and one per letter sound in `/sounds/letters/` (22), lowercase names, pre-cached by the service worker for offline play. Browser `SpeechSynthesis` (`lang: "de-DE"`) is only the fallback if a file fails to load.
 - **Making new recordings:** ElevenLabs v4 on fal, voice "Sarah", `language_code: "de"`, stability 0.8, text normalization off. Write syllables in IPA with a long vowel (`/moː/`), after a German sentence and a `[long pause]`; without the sentence, O sounds English. Cut the sentence off, trim and level the clip, and have a person listen before it goes in.
 - **Letter sounds:** Same recipe with the bare phoneme: `/mː/`, `/sː/`, `/vː/`, `/ʁː/`, `/h/`, `/ts/`, `/b/`, `/pʰ/`. No schwa (`/bə/`).
-- **Sound effects:** Audio files in `/sounds/` played via `<audio>` elements or Web Audio API. Files are swappable — drop in replacements with the same filename.
+- **Sound effects:** Audio files in `/sounds/` played via `<audio>` elements or Web Audio API. Files are swappable — drop in replacements with the same filename. Made with ElevenLabs sound effects v3 on fal.
+- **Background hum:** Very soft, its volume wanders at random. Silent while the voice speaks, so similar sounds stay easy to tell apart. Off with the sound effects toggle. `hum.mp3` has 0.3 s extra at both ends; `sound.js` loops the part in between.
 - Note: Mobile browsers may require a user gesture before audio plays. The start/title screen tap serves as this gesture and initializes the AudioContext.
 
 ## Screens & Navigation

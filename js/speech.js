@@ -43,18 +43,19 @@ export function initSpeech() {
 /**
  * Speak a syllable or letter sound in German.
  * Tries pre-generated audio file first, falls back to SpeechSynthesis.
+ * A rate above 1 sounds higher and a little faster, like a small fly.
  * Resolves true when speaking ends, false if a newer request interrupted it.
  */
-export async function speak(syllable) {
+export async function speak(syllable, rate = 1) {
   const request = ++latestRequest;
   const isCurrent = () => request === latestRequest;
 
   try {
     const url = await loadClip(clipPath(syllable));
-    if (isCurrent()) await playClip(url);
+    if (isCurrent()) await playClip(url, rate);
   } catch {
     // A newer request interrupts this one; only a real failure needs the fallback
-    if (isCurrent()) await speakFallback(syllable);
+    if (isCurrent()) await speakFallback(syllable, rate);
   }
   return isCurrent();
 }
@@ -70,7 +71,7 @@ async function loadClip(path) {
 }
 
 /** Play a clip from the start. Resolves when it ends. */
-function playClip(url) {
+function playClip(url, rate) {
   speechSynthesis.cancel();
   stopCurrentClip?.();
   return new Promise((resolve, reject) => {
@@ -78,12 +79,14 @@ function playClip(url) {
     player.onended = resolve;
     player.onerror = reject;
     player.src = url;
+    player.preservesPitch = player.webkitPreservesPitch = false;
+    player.defaultPlaybackRate = player.playbackRate = rate;
     player.play().catch(reject);
   });
 }
 
 /** Fallback: use browser SpeechSynthesis. */
-function speakFallback(syllable) {
+function speakFallback(syllable, rate) {
   return new Promise((resolve) => {
     speechSynthesis.cancel();
 
@@ -93,7 +96,7 @@ function speakFallback(syllable) {
     const utterance = new SpeechSynthesisUtterance(syllable.toLowerCase());
     utterance.lang = 'de-DE';
     utterance.rate = 0.8;
-    utterance.pitch = 1.0;
+    utterance.pitch = rate;
     utterance.volume = 1.0;
 
     if (germanVoice) {

@@ -1,128 +1,141 @@
 /**
- * Sound effects playback from audio files in /sounds/.
+ * Sound effects and background hum, played from the audio files in /sounds/.
  */
-
-let soundEnabled = true;
-let audioContext = null;
-let audioBuffers = {};
-let audioUnlocked = false;
 
 const SOUND_FILES = {
   splat: 'sounds/splat.mp3',
-  buzz: 'sounds/buzz.mp3',
+  giggle: 'sounds/giggle.mp3',
+  swarm: 'sounds/swarm.mp3',
+  hum: 'sounds/hum.mp3',
   victory: 'sounds/victory.mp3'
 };
 
+/** The hum wanders between these volumes, like flies coming closer and going away. */
+const HUM_VOLUME = { min: 0.03, max: 0.16 };
+/** Part of hum.mp3 that loops without a seam (the file has 0.3 s extra at both ends). */
+const HUM_LOOP = { start: 0.2, end: 16.2 };
+
+let soundEnabled = true;
+let audioContext = null;
+let loading = null;
+const audioBuffers = {};
+
+let humGain = null;
+let humWanted = false;
+let humDucked = false;
+let humTimer = null;
+
 /** Initialize AudioContext (must be called from user gesture). */
 export function initAudio() {
-  if (audioContext) return audioContext;
-
-  audioContext = new (window.AudioContext || window.webkitAudioContext)();
-
-  // Unlock on iOS by playing a silent buffer
-  if (audioContext.state === 'suspended') {
-    audioContext.resume();
+  if (!audioContext) {
+    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    loading = loadSounds();
+    // No humming from a tab or app in the background
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) audioContext.suspend();
+      else audioContext.resume();
+    });
   }
-
-  // Preload all sound files
-  preloadSounds();
-
-  audioUnlocked = true;
-  return audioContext;
+  audioContext.resume();
 }
 
-/** Preload sound files into audio buffers. */
-async function preloadSounds() {
-  for (const [name, path] of Object.entries(SOUND_FILES)) {
+/** Load all sound files into audio buffers. */
+function loadSounds() {
+  return Promise.all(Object.entries(SOUND_FILES).map(async ([name, path]) => {
     try {
       const response = await fetch(path);
-      const arrayBuffer = await response.arrayBuffer();
-      audioBuffers[name] = await audioContext.decodeAudioData(arrayBuffer);
+      audioBuffers[name] = await audioContext.decodeAudioData(await response.arrayBuffer());
     } catch {
-      // Sound file not available — generate fallback
-      audioBuffers[name] = generateFallback(name);
+      if (name === 'victory') audioBuffers[name] = createFanfare();
     }
-  }
+  }));
 }
 
-/** Generate a simple fallback sound if file is missing. */
-function generateFallback(name) {
-  if (!audioContext) return null;
-
+/** Ascending arpeggio, used while there is no victory.mp3. */
+function createFanfare() {
+  const notes = [523.25, 659.25, 783.99, 1046.5]; // C5 E5 G5 C6
   const sampleRate = audioContext.sampleRate;
-
-  switch (name) {
-    case 'splat': {
-      // Noise burst with fast decay
-      const length = sampleRate * 0.2;
-      const buffer = audioContext.createBuffer(1, length, sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < length; i++) {
-        const t = i / length;
-        data[i] = (Math.random() * 2 - 1) * Math.exp(-t * 12) * 0.6;
-      }
-      return buffer;
+  const noteLength = Math.floor(sampleRate * 0.2);
+  const buffer = audioContext.createBuffer(1, noteLength * notes.length, sampleRate);
+  const data = buffer.getChannelData(0);
+  notes.forEach((frequency, n) => {
+    for (let i = 0; i < noteLength; i++) {
+      const envelope = Math.exp(-(i / noteLength) * 3);
+      data[n * noteLength + i] = Math.sin(2 * Math.PI * frequency * i / sampleRate) * envelope * 0.3;
     }
-    case 'buzz': {
-      // Short buzz tone
-      const length = sampleRate * 0.15;
-      const buffer = audioContext.createBuffer(1, length, sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < length; i++) {
-        const t = i / sampleRate;
-        const envelope = Math.exp(-(i / length) * 8);
-        data[i] = Math.sin(2 * Math.PI * 180 * t + Math.sin(2 * Math.PI * 40 * t) * 3) * envelope * 0.4;
-      }
-      return buffer;
-    }
-    case 'victory': {
-      // Ascending arpeggio
-      const notes = [523.25, 659.25, 783.99, 1046.5]; // C5 E5 G5 C6
-      const noteLen = sampleRate * 0.2;
-      const length = noteLen * notes.length;
-      const buffer = audioContext.createBuffer(1, length, sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let n = 0; n < notes.length; n++) {
-        for (let i = 0; i < noteLen; i++) {
-          const t = i / sampleRate;
-          const envelope = Math.exp(-(i / noteLen) * 3);
-          const idx = n * noteLen + i;
-          data[idx] = Math.sin(2 * Math.PI * notes[n] * t) * envelope * 0.3;
-        }
-      }
-      return buffer;
-    }
-    default:
-      return null;
-  }
+  });
+  return buffer;
 }
 
 /** Play a named sound effect. */
-function playSound(name) {
-  if (!soundEnabled || !audioContext || !audioBuffers[name]) return;
-
-  if (audioContext.state === 'suspended') {
-    audioContext.resume();
-  }
+function playSound(name, volume = 1) {
+  if (!soundEnabled || !audioBuffers[name]) return;
+  audioContext.resume();
 
   const source = audioContext.createBufferSource();
+  const gain = audioContext.createGain();
   source.buffer = audioBuffers[name];
-  source.connect(audioContext.destination);
-  source.start(0);
+  gain.gain.value = volume;
+  source.connect(gain).connect(audioContext.destination);
+  source.start();
 }
 
 export function playSplat() { playSound('splat'); }
-export function playBuzz() { playSound('buzz'); }
+export function playGiggle() { playSound('giggle', 0.8); }
+export function playSwarm(volume = 0.8) { playSound('swarm', volume); }
 export function playVictory() { playSound('victory'); }
 
 export function setSoundEnabled(enabled) {
   soundEnabled = enabled;
 }
 
-export function isSoundEnabled() {
-  return soundEnabled;
+/** Start the soft background hum. It counts as a sound effect. */
+export async function startHum() {
+  humWanted = soundEnabled;
+  await loading;
+  if (!humWanted) return;
+  if (!humGain && audioBuffers.hum) humGain = createHum();
+  clearTimeout(humTimer);
+  wanderHum();
 }
 
-export function isAudioUnlocked() {
-  return audioUnlocked;
+export function stopHum() {
+  humWanted = false;
+  clearTimeout(humTimer);
+  fadeHum(0, 0.3);
+}
+
+/** Silence the hum while the voice speaks: similar sounds must stay easy to tell apart. */
+export function duckHum(ducked) {
+  humDucked = ducked;
+  if (ducked) fadeHum(0, 0.06);
+  else if (humWanted) {
+    clearTimeout(humTimer);
+    wanderHum();
+  }
+}
+
+function createHum() {
+  const source = audioContext.createBufferSource();
+  const gain = audioContext.createGain();
+  source.buffer = audioBuffers.hum;
+  source.loop = true;
+  source.loopStart = HUM_LOOP.start;
+  source.loopEnd = HUM_LOOP.end;
+  gain.gain.value = 0;
+  source.connect(gain).connect(audioContext.destination);
+  source.start(0, HUM_LOOP.start);
+  return gain;
+}
+
+/** Drift to a random volume, again and again. */
+function wanderHum() {
+  if (!humDucked) {
+    fadeHum(HUM_VOLUME.min + Math.random() * (HUM_VOLUME.max - HUM_VOLUME.min), 0.7);
+  }
+  humTimer = setTimeout(wanderHum, 1500 + Math.random() * 2500);
+}
+
+function fadeHum(volume, seconds) {
+  humGain?.gain.setTargetAtTime(volume, audioContext.currentTime, seconds);
 }
