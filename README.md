@@ -33,3 +33,5 @@ Then open <http://localhost:8000>.
 ## Deployment
 
 GitHub Pages serves the `main` branch. Every push to `main` goes live automatically, with no build step.
+
+For each release, change the version in `index.html` (shown on the start screen) and `sw.js` (makes devices fetch the new files), then tag it with the same number.

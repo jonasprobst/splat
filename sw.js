@@ -1,4 +1,5 @@
-const CACHE_NAME = 'splat-v7';
+// Release number. Keep in sync with the version shown in index.html
+const CACHE_NAME = 'splat-v2.1.0';
 
 // Keep in sync with js/syllables.js (not imported: older browsers lack module workers)
 const CONSONANTS = ['b', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'm', 'n', 'p', 'qu', 'r', 's', 'sch', 'st', 't', 'w', 'z'];

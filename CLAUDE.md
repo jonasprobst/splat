@@ -153,7 +153,7 @@ Five stages for parents, each adding letters to the ones before. Order of the Ki
 
 ## Screens & Navigation
 
-1. **Title Screen** — Game logo, player picker, "Play" button, "Settings" gear icon. First tap unlocks audio context.
+1. **Title Screen** — Game logo, player picker, "Play" button, "Settings" gear icon, release number. First tap unlocks audio context.
 2. **Game Screen** — Flies, replay-sound button, round counter (e.g. "3/10"), score.
 3. **Victory Screen** — Celebration animation, final message, score, personal best, "Play Again" and "Home" buttons.
 4. **New Player Screen** — Name and colour.
@@ -174,6 +174,7 @@ Five stages for parents, each adding letters to the ones before. Order of the Ki
 
 - GitHub Pages from the `main` branch root (`/`).
 - No build step required — push and it's live.
+- **Every release:** set the same version in `index.html` (title screen) and `CACHE_NAME` in `sw.js`, then tag `main` with it (e.g. `v2.1.0`). Without a new `CACHE_NAME`, devices keep the old files.
 
 ## Development Commands
 

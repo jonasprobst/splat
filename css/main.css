@@ -204,6 +204,16 @@ body {
   gap: var(--space-lg);
 }
 
+/* Release number, so parents can see if the game is up to date */
+.version {
+  position: absolute;
+  right: calc(var(--space-sm) + env(safe-area-inset-right, 0px));
+  bottom: calc(var(--space-sm) + env(safe-area-inset-bottom, 0px));
+  font-size: var(--font-size-xs);
+  color: var(--color-text-light);
+  pointer-events: none;
+}
+
 @keyframes title-fly-hover {
   0%, 100% { transform: translateY(0) rotate(2deg); }
   50% { transform: translateY(-10px) rotate(-2deg); }
