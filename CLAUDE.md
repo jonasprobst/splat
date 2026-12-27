@@ -85,7 +85,7 @@ Five stages for parents, each adding letters to the ones before. Order of the Ki
 - **Interface:** Logo, buttons, star and trophy are clay pictures too. The settings controls stay flat, so they are quick to read for adults.
 - **Reduced motion:** With `prefers-reduced-motion`, flies change places without flying.
 - **Victory screen:** Fun celebration — confetti, stars, or similar. "Play again" button.
-- **Colors:** Three, taken from the fly: purple (logo, listen button, selected controls), cream (secondary buttons) and green (splat, play and done). Gold is only for rewards: star, trophy, golden splat. Children pick their player colour from a wider set. High contrast for readability on the syllable text.
+- **Colors:** Three, taken from the fly: purple (logo, symbols, selected controls), cream (secondary buttons) and green (splat, play, listen and done). Gold is only for rewards: star, trophy, golden splat. Children pick their player colour from a wider set. High contrast for readability on the syllable text.
 - **Font:** Andika (SIL, Open Font License), made for beginning readers: simple a and g, clearly different I, l and 1. Bundled in `/fonts/` so it works offline.
 
 ## Images
