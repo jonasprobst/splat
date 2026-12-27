@@ -37,6 +37,11 @@
   border-color: var(--color-primary);
 }
 
+/* Centred on the full height of the player cards next to it */
+.player--add {
+  justify-content: center;
+}
+
 .swatter {
   display: block;
   width: 72px;
