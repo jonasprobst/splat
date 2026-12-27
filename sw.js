@@ -36,6 +36,8 @@ const ASSETS = [
   'img/fly-body.webp',
   'img/fly-giggle.webp',
   'img/fly-wing.webp',
+  'img/background-hills.webp',
+  'img/background-clay.webp',
   'img/logo.webp',
   'img/swatter-1.webp',
   'img/swatter-2.webp',

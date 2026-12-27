@@ -83,3 +83,32 @@
     opacity: 0;
   }
 }
+
+/* Phone held sideways: everything fits without cutting off star or buttons */
+@media (max-height: 480px) {
+  .victory__content {
+    gap: 4px;
+    padding: var(--space-sm);
+  }
+
+  .victory__star {
+    width: 64px;
+  }
+
+  .victory__message {
+    font-size: 1.75rem;
+  }
+
+  .victory__score {
+    font-size: 2.25rem;
+  }
+
+  .victory__buttons {
+    margin-top: 0;
+  }
+
+  .victory__buttons .btn--large {
+    width: 80px;
+    height: 80px;
+  }
+}

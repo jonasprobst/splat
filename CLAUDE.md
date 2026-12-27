@@ -83,6 +83,7 @@ Five stages for parents, each adding letters to the ones before. Order of the Ki
 - **Splat effect:** One of three clay splats (squashed, running down, flung sideways), never the same twice in a row, with drops + sound. Gold on a first try. About as big as the fly and never cut off by the screen edge.
 - **Wrong effect:** Wrong fly giggles, then all flies swarm.
 - **Players:** Each child is a fly swatter in their own colour: the fly is the target, never the player. In the game itself the finger does the hitting, no swatter appears.
+- **Background:** Very pale clay, so flies and syllables stand out. Low hills on the title, game and victory screens, plain clay on settings and new player. Nothing eye-catching where the flies are (no clouds).
 - **Interface:** Logo (a giant swatter behind the word), buttons, star and trophy are clay pictures too. The settings controls stay flat, so they are quick to read for adults.
 - **Reduced motion:** With `prefers-reduced-motion`, flies change places without flying.
 - **Victory screen:** Fun celebration — confetti, stars, or similar. "Play again" button.
@@ -140,6 +141,7 @@ Five stages for parents, each adding letters to the ones before. Order of the Ki
   │   ├── swatter-1.webp    # Players, 1-6 in the order of PROFILE_COLORS
   │   ├── button-*.webp     # Play, settings, home, listen, back, done, add
   │   ├── star.webp, trophy.webp
+  │   ├── background-*.webp # Hills, and plain clay for settings and new player
   │   └── icon-*.png        # App icons
   ├── sounds/
   │   ├── letters/          # One recording per letter sound (e.g. m.mp3)

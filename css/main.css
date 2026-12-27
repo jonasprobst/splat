@@ -23,7 +23,7 @@
   --color-success: #47701a;
   --color-warning: #b3261e;
   --color-text: #2d3436;
-  --color-text-light: #636e72;
+  --color-text-light: #4f595d;
   --color-white: #ffffff;
   --color-shadow: rgba(0, 0, 0, 0.15);
 
@@ -91,8 +91,14 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: var(--color-bg);
+  background: var(--color-bg) url('../img/background-hills.webp') center bottom / cover;
   z-index: 1;
+}
+
+/* No hills behind screens with a lot to read */
+#screen-settings,
+#screen-profile {
+  background-image: url('../img/background-clay.webp');
 }
 
 .screen--active {
