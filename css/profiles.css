@@ -159,10 +159,10 @@
 .profile-settings__delete {
   min-height: var(--touch-min);
   padding: var(--space-sm);
-  border: 2px solid #b3261e;
+  border: 2px solid var(--color-warning);
   border-radius: var(--radius-sm);
   background: none;
-  color: #b3261e;
+  color: var(--color-warning);
   font-family: var(--font-family);
   font-size: var(--font-size-sm);
   font-weight: 700;

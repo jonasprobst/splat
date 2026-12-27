@@ -258,8 +258,8 @@
   animation: points-float 1.1s ease-out forwards;
 }
 
-.points--plus { color: #0b6b63; }
-.points--minus { color: #b3261e; }
+.points--plus { color: var(--color-success); }
+.points--minus { color: var(--color-text-light); }
 
 @keyframes points-float {
   0% { transform: translate(-50%, 0) scale(0.6); opacity: 0; }

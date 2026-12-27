@@ -15,14 +15,13 @@
 }
 
 :root {
-  /* Colors */
+  /* Colors: purple, cream and green like the fly. Gold is only for rewards */
   --color-bg: #f0f7ee;
   --color-bg-alt: #e8f5e3;
-  --color-primary: #148a94;
-  --color-primary-dark: #0f6f78;
-  --color-secondary: #ff6b6b;
-  --color-secondary-dark: #ee5a5a;
-  --color-accent: #ffe66d;
+  --color-primary: #704a96;
+  --color-primary-dark: #573778;
+  --color-success: #47701a;
+  --color-warning: #b3261e;
   --color-text: #2d3436;
   --color-text-light: #636e72;
   --color-white: #ffffff;

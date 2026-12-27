@@ -49,7 +49,7 @@ export function showResult(score, best, isRecord) {
 export function createConfetti(container) {
   container.innerHTML = '';
 
-  const colors = ['#ff6b6b', '#4ecdc4', '#ffe66d', '#a8e6cf', '#ff8b94', '#ffd93d', '#6c5ce7', '#fd79a8'];
+  const colors = ['#704a96', '#a98bc9', '#7fa531', '#b5d06a', '#ffc21a'];
   const count = 50;
 
   for (let i = 0; i < count; i++) {
