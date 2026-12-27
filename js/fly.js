@@ -266,6 +266,11 @@ export function setGiggling(flyEl, giggling) {
   flyEl.classList.toggle('fly--giggle', giggling);
 }
 
+/** The fly grows and wobbles while it speaks, the others hold still. */
+export function setTalking(flyEl, talking) {
+  flyEl.classList.toggle('fly--talk', talking);
+}
+
 /** Splat a fly, in gold for a first try. Resolves when the splat has been seen. */
 export async function animateSplat(flyEl, golden) {
   flyEl.classList.add('fly--splat');

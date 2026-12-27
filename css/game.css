@@ -281,6 +281,26 @@
   to { transform: scale(1.15); }
 }
 
+/* === Talking Fly: it is the one speaking, so the others hold still === */
+.fly--talk {
+  z-index: 4;
+}
+
+.fly--talk .fly__body {
+  animation:
+    fly-drift 3.1s ease-in-out var(--fly-delay) infinite,
+    fly-talk 0.28s ease-in-out infinite alternate;
+}
+
+.game__area:has(.fly--talk) .fly:not(.fly--talk) .fly__body {
+  animation-play-state: paused;
+}
+
+@keyframes fly-talk {
+  from { scale: 1.1; rotate: -5deg; }
+  to { scale: 1.25; rotate: 5deg; }
+}
+
 /* === Responsive === */
 @media (min-width: 600px) and (orientation: landscape) {
   .fly {
@@ -294,5 +314,10 @@
   .fly__body .fly__wing,
   .splat .splat__image {
     animation: none;
+  }
+
+  .fly--talk .fly__body {
+    animation: none;
+    scale: 1.2;
   }
 }

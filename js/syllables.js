@@ -72,11 +72,11 @@ export function buildGamePool(settings) {
     : buildPool(settings.consonants, settings.vowels);
 }
 
-/** Path of the recording for a letter or syllable, in any letter case. */
-export function clipPath(text) {
+/** Path of the recording for a letter or syllable, in any letter case, optionally in the fly's voice. */
+export function clipPath(text, byFly = false) {
   const name = text.toLowerCase();
   const isLetter = LETTERS.some(letter => letter.toLowerCase() === name);
-  return `sounds/${isLetter ? 'letters' : 'syllables'}/${name}.mp3`;
+  return `sounds/${byFly ? 'fly/' : ''}${isLetter ? 'letters' : 'syllables'}/${name}.mp3`;
 }
 
 /** Apply case mode to a syllable. Handles digraphs correctly. */

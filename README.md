@@ -8,7 +8,7 @@ A small browser game for children aged 5–8 to practise reading German letters 
 
 1. Pick a player, or tap ▶ and enter a name.
 2. Listen to the letter sound or syllable. Tap the speaker button to hear it again, as often as you like.
-3. Tap the fly that carries it. A wrong fly giggles and says its own sound, then all flies swap places.
+3. Tap the fly that carries it. A soft "ding" announces each task. A wrong fly giggles and says its own sound in a squeaky fly voice, then all flies swap places.
 4. Splat 10 flies to win and beat your own best score. Quick answers earn a few more points.
 
 ## Install it as an app

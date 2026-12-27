@@ -10,6 +10,7 @@ const SYLLABLE_CLIPS = CONSONANTS
   .map(syllable => `sounds/syllables/${syllable}.mp3`);
 const LETTER_CLIPS = [...CONSONANTS.filter(c => c !== 'qu' && c !== 'st'), ...VOWELS]
   .map(letter => `sounds/letters/${letter}.mp3`);
+const FLY_CLIPS = [...SYLLABLE_CLIPS, ...LETTER_CLIPS].map(path => path.replace('sounds/', 'sounds/fly/'));
 
 const ASSETS = [
   '.',
@@ -67,10 +68,12 @@ const ASSETS = [
   'sounds/splat.mp3',
   'sounds/giggle.mp3',
   'sounds/swarm.mp3',
+  'sounds/ding.mp3',
   'sounds/hum.mp3',
   'manifest.json',
   ...SYLLABLE_CLIPS,
-  ...LETTER_CLIPS
+  ...LETTER_CLIPS,
+  ...FLY_CLIPS
 ];
 
 self.addEventListener('install', (event) => {

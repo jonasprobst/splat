@@ -5,17 +5,16 @@
 import { buildGamePool, pickRoundSyllables, randomFlyCount } from './syllables.js';
 import { speak } from './speech.js';
 import { hitPoints, wrongPenalty } from './score.js';
-import { playSplat, playGiggle, playSwarm, startHum, stopHum, duckHum } from './sound.js';
+import { playSplat, playGiggle, playSwarm, playDing, startHum, stopHum, duckHum } from './sound.js';
 import {
-  createFly, positionFlies, flyIn, swapFlies, flyAway, clearFlies, animateSplat, setGiggling, showPoints, preloadSplats
+  createFly, positionFlies, flyIn, swapFlies, flyAway, clearFlies, animateSplat, setGiggling, setTalking,
+  showPoints, preloadSplats
 } from './fly.js';
 import { updateRoundCounter, updateScore, setListening } from './ui.js';
 
 const TOTAL_ROUNDS = 10;
 /** Never leave the flies locked for longer than this if a sound fails to end. */
 const MAX_SPEAK_MS = 3000;
-/** A wrong fly says its own syllable a bit higher than the voice that gives the task. */
-const FLY_VOICE_RATE = 1.2;
 
 let state = null;
 
@@ -69,8 +68,16 @@ async function nextRound() {
 
   playSwarm(0.35);
   await flyIn(gameArea());
-  await playTarget();
+  await giveTask();
   state.acceptTaps = true;
+}
+
+/** A ding always means: now comes the syllable to find. */
+async function giveTask() {
+  duckHum(true);
+  setListening(true);
+  await playDing();
+  await playTarget();
 }
 
 /**
@@ -94,9 +101,9 @@ function thinkingTime() {
 }
 
 /** Speak with a time limit. Resolves false if a newer request took over. */
-async function say(syllable, rate) {
+async function say(syllable, options) {
   duckHum(true);
-  const finished = await Promise.race([speak(syllable, rate), wait(MAX_SPEAK_MS).then(() => true)]);
+  const finished = await Promise.race([speak(syllable, options), wait(MAX_SPEAK_MS).then(() => true)]);
   if (finished) duckHum(false);
   return finished;
 }
@@ -137,12 +144,16 @@ async function handleWrong(syllable, flyEl) {
   setGiggling(flyEl, true);
   if (penalty) showPoints(flyEl, -penalty);
   updateScore(state.score);
-  await wait(750);
-  await say(syllable, FLY_VOICE_RATE);
+  await wait(950);
+  setTalking(flyEl, true);
+  await say(syllable, { byFly: true });
+  setTalking(flyEl, false);
+  await wait(150);
   playSwarm();
   setTimeout(() => setGiggling(flyEl, false), 500);
   await swapFlies(gameArea());
-  await playTarget();
+  await wait(300);
+  await giveTask();
   state.acceptTaps = true;
 }
 

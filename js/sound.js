@@ -6,6 +6,7 @@ const SOUND_FILES = {
   splat: 'sounds/splat.mp3',
   giggle: 'sounds/giggle.mp3',
   swarm: 'sounds/swarm.mp3',
+  ding: 'sounds/ding.mp3',
   hum: 'sounds/hum.mp3',
   victory: 'sounds/victory.mp3'
 };
@@ -84,6 +85,14 @@ function playSound(name, volume = 1) {
 export function playSplat() { playSound('splat'); }
 export function playGiggle() { playSound('giggle', 0.8); }
 export function playSwarm(volume = 0.8) { playSound('swarm', volume); }
+
+/** Announces a task. Resolves when the voice can start, at once if sound effects are off. */
+export function playDing() {
+  if (!soundEnabled || !audioBuffers.ding) return Promise.resolve();
+  playSound('ding');
+  return new Promise(resolve => setTimeout(resolve, 520));
+}
+
 export function playVictory() { playSound('victory'); }
 
 export function setSoundEnabled(enabled) {

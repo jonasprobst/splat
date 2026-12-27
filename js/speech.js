@@ -43,19 +43,19 @@ export function initSpeech() {
 /**
  * Speak a syllable or letter sound in German.
  * Tries pre-generated audio file first, falls back to SpeechSynthesis.
- * A rate above 1 sounds higher and a little faster, like a small fly.
+ * The fly has its own recordings, so children hear who is speaking.
  * Resolves true when speaking ends, false if a newer request interrupted it.
  */
-export async function speak(syllable, rate = 1) {
+export async function speak(syllable, { byFly = false } = {}) {
   const request = ++latestRequest;
   const isCurrent = () => request === latestRequest;
 
   try {
-    const url = await loadClip(clipPath(syllable));
-    if (isCurrent()) await playClip(url, rate);
+    const url = await loadClip(clipPath(syllable, byFly));
+    if (isCurrent()) await playClip(url);
   } catch {
     // A newer request interrupts this one; only a real failure needs the fallback
-    if (isCurrent()) await speakFallback(syllable, rate);
+    if (isCurrent()) await speakFallback(syllable, byFly);
   }
   return isCurrent();
 }
@@ -71,7 +71,7 @@ async function loadClip(path) {
 }
 
 /** Play a clip from the start. Resolves when it ends. */
-function playClip(url, rate) {
+function playClip(url) {
   speechSynthesis.cancel();
   stopCurrentClip?.();
   return new Promise((resolve, reject) => {
@@ -79,14 +79,12 @@ function playClip(url, rate) {
     player.onended = resolve;
     player.onerror = reject;
     player.src = url;
-    player.preservesPitch = player.webkitPreservesPitch = false;
-    player.defaultPlaybackRate = player.playbackRate = rate;
     player.play().catch(reject);
   });
 }
 
 /** Fallback: use browser SpeechSynthesis. */
-function speakFallback(syllable, rate) {
+function speakFallback(syllable, byFly) {
   return new Promise((resolve) => {
     speechSynthesis.cancel();
 
@@ -96,7 +94,7 @@ function speakFallback(syllable, rate) {
     const utterance = new SpeechSynthesisUtterance(syllable.toLowerCase());
     utterance.lang = 'de-DE';
     utterance.rate = 0.8;
-    utterance.pitch = rate;
+    utterance.pitch = byFly ? 1.8 : 1;
     utterance.volume = 1.0;
 
     if (germanVoice) {

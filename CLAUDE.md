@@ -7,12 +7,12 @@
 ## Game Rules
 
 1. **Round start:** 4-6 flies appear on screen, each displaying a unique randomly-generated syllable (consonant + vowel, e.g. "MO", "TA", "FU").
-2. **Prompt:** The game plays a recording of one of the visible syllables (see Audio).
+2. **Prompt:** A soft wooden ding, then the game plays a recording of one of the visible syllables (see Audio).
 3. **Interaction:** The player taps/clicks a fly.
    - Flies only react once the syllable has been heard.
    - **Correct:** Satisfying splat animation + sound effect (golden on a first try). All other flies disappear. Next round begins.
-   - **Wrong:** The tapped fly giggles and says its own syllable in a slightly higher voice (rate 1.2). It stays, all flies swarm in a circle and land in new places, then the target syllable repeats. This makes tapping every fly slow and pointless, and a mistake something to learn from.
-4. **Replay button:** A UI button lets the player re-hear the current syllable as many times as needed, without losing points.
+   - **Wrong:** The tapped fly giggles, then grows, wobbles and says its own syllable in the fly voice, while the others hold still. It stays, all flies swarm in a circle and land in new places, then the ding and the target syllable repeat. This makes tapping every fly slow and pointless, and a mistake something to learn from.
+4. **Replay button:** A UI button lets the player re-hear the current syllable as many times as needed, without losing points. No ding here: the child asked for it.
 5. **Victory:** After 10 correct splats, show a celebration/victory screen with score, personal best and option to play again.
 
 ## Letters Mode
@@ -146,11 +146,14 @@ Five stages for parents, each adding letters to the ones before. Order of the Ki
   ├── sounds/
   │   ├── letters/          # One recording per letter sound (e.g. m.mp3)
   │   ├── syllables/        # One recording per syllable (e.g. mo.mp3)
+  │   ├── fly/              # The same recordings in the fly voice
+  │   ├── ding.mp3          # Before every task
   │   ├── splat.mp3         # Splat sound effect
   │   ├── giggle.mp3        # Wrong fly
   │   ├── swarm.mp3         # Flies coming in or changing places
   │   ├── hum.mp3           # Background hum, seamless loop made from swarm.mp3
   │   └── victory.mp3       # Victory fanfare (optional, generated if missing)
+  ├── tools/fly-voice.py  # Makes sounds/fly/, not used by the game
   ├── manifest.json       # PWA manifest
   ├── sw.js               # Service worker for offline support
   └── CLAUDE.md
@@ -162,6 +165,8 @@ Five stages for parents, each adding letters to the ones before. Order of the Ki
 
 - **Voice:** One recording per syllable in `/sounds/syllables/` (94 MP3 files) and one per letter sound in `/sounds/letters/` (22), lowercase names, pre-cached by the service worker for offline play. Browser `SpeechSynthesis` (`lang: "de-DE"`) is only the fallback if a file fails to load.
 - **Making new recordings:** ElevenLabs v4 on fal, voice "Sarah", `language_code: "de"`, stability 0.8, text normalization off. Write syllables in IPA with a long vowel (`/moː/`), after a German sentence and a `[long pause]`; without the sentence, O sounds English. Cut the sentence off, trim and level the clip, and have a person listen before it goes in.
+- **Fly voice:** One file per recording above in `/sounds/fly/`, squeaky with a wing buzz, so children hear who is speaking: the fly (what was tapped) or the game (what to find). Calculated from the recordings, not generated: after changing or adding one, run `tools/fly-voice.py`.
+- **Ding:** Means "now comes the syllable to find". Plays before every task, never anywhere else. Off with the sound effects toggle.
 - **Letter sounds:** Same recipe with the bare phoneme: `/mː/`, `/sː/`, `/vː/`, `/ʁː/`, `/h/`, `/ts/`, `/b/`, `/pʰ/`. No schwa (`/bə/`).
 - **Sound effects:** Audio files in `/sounds/` played via `<audio>` elements or Web Audio API. Files are swappable — drop in replacements with the same filename. Made with ElevenLabs sound effects v3 on fal.
 - **Background hum:** Very soft, its volume wanders at random. Silent while the voice speaks, so similar sounds stay easy to tell apart. Off with the sound effects toggle. `hum.mp3` has 0.3 s extra at both ends; `sound.js` loops the part in between.
