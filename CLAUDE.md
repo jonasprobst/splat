@@ -82,6 +82,7 @@ Five stages for parents, each adding letters to the ones before. Order of the Ki
 - **Flies:** Simple cartoon flies with expressive eyes, fast wings, gentle drifting. Syllable in dark text on the light belly, always small enough to leave space around it.
 - **Splat effect:** One of three clay splats (squashed, running down, flung sideways), never the same twice in a row, with drops + sound. Gold on a first try. About as big as the fly and never cut off by the screen edge.
 - **Wrong effect:** Wrong fly giggles, then all flies swarm.
+- **Interface:** Logo, buttons, star and trophy are clay pictures too. The settings controls stay flat, so they are quick to read for adults.
 - **Reduced motion:** With `prefers-reduced-motion`, flies change places without flying.
 - **Victory screen:** Fun celebration — confetti, stars, or similar. "Play again" button.
 - **Colors:** Bright, friendly palette. High contrast for readability on the syllable text.
@@ -89,10 +90,10 @@ Five stages for parents, each adding letters to the ones before. Order of the Ki
 
 ## Images
 
-- All visual assets live in `/img/` as WebP files with a transparent background. The app icon is an SVG.
-- The game renders flies from separate pictures (body, giggling body, one wing used twice) + overlaid syllable text (HTML/CSS, not baked in). `flyPicture()` in `fly.js` is also used for the players and the title screen.
+- All visual assets live in `/img/` as WebP files with a transparent background. App icons are PNG, because iPhones and iPads accept nothing else. `icon-maskable.png` has extra margin, as Android may cut icons to a circle.
+- The game renders flies from separate pictures (body, giggling body, one wing used twice) + overlaid syllable text (HTML/CSS, not baked in). `flyPicture()` in `fly.js` is also used for the players.
 - This keeps images swappable: replace a file, keep its name. Body and giggling body must have the same size and outline.
-- Made with Nano Banana on fal. Edit the existing body picture to get matching new ones.
+- Made with Nano Banana on fal. Edit the existing body picture to get matching new ones, and the play button to get a new button.
 
 ## Layout & Responsiveness
 
@@ -119,6 +120,7 @@ Five stages for parents, each adding letters to the ones before. Order of the Ki
   │   ├── app.js          # Main entry, screen routing
   │   ├── game.js         # Game logic, round management
   │   ├── fly.js          # Fly component (render, flight paths, splats)
+  │   ├── title-fly.js    # Fly roaming the title screen
   │   ├── syllables.js    # Syllable and letter pools, rounds, recording paths
   │   ├── speech.js       # Plays syllable recordings, SpeechSynthesis fallback
   │   ├── sound.js        # Sound effects and background hum
@@ -133,7 +135,10 @@ Five stages for parents, each adding letters to the ones before. Order of the Ki
   │   ├── fly-giggle.webp   # Same fly, laughing
   │   ├── fly-wing.webp     # Right wing, mirrored for the left
   │   ├── splat-1.webp      # Splats 1-3, and splat-gold-1 to 3
-  │   └── icon.svg          # App icon
+  │   ├── logo.webp         # "Splat!" for the title screen
+  │   ├── button-*.webp     # Play, settings, home, listen, back, done, add
+  │   ├── star.webp, trophy.webp
+  │   └── icon-*.png        # App icons
   ├── sounds/
   │   ├── letters/          # One recording per letter sound (e.g. m.mp3)
   │   ├── syllables/        # One recording per syllable (e.g. mo.mp3)
@@ -160,7 +165,7 @@ Five stages for parents, each adding letters to the ones before. Order of the Ki
 
 ## Screens & Navigation
 
-1. **Title Screen** — Game logo, player picker, "Play" button, "Settings" gear icon, release number. First tap unlocks audio context.
+1. **Title Screen** — Game logo, player picker, "Play" button, "Settings" gear icon, release number. A fly roams the free spots and can be splatted for fun, without points. It flies behind the buttons, so it never blocks a tap. First tap unlocks audio context.
 2. **Game Screen** — Flies, replay-sound button, round counter (e.g. "3/10"), score.
 3. **Victory Screen** — Celebration animation, final message, score, personal best, "Play Again" and "Home" buttons.
 4. **New Player Screen** — Name and colour.

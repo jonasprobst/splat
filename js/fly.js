@@ -154,6 +154,30 @@ function curve(points, steps) {
   });
 }
 
+/** One fly takes a bow through the air to a new place. */
+export async function flyTo(fly, place) {
+  const from = placeOf(fly);
+  Object.assign(fly.style, { left: `${place.x}px`, top: `${place.y}px` });
+  if (prefersCalm.matches) return;
+
+  const start = { x: from.x - place.x, y: from.y - place.y };
+  const distance = Math.hypot(start.x, start.y);
+  const bend = between(-0.35, 0.35);
+  const middle = { x: start.x / 2 - start.y * bend, y: start.y / 2 + start.x * bend };
+  await travel(fly, curve([start, middle, { x: 0, y: 0 }], 24), 500 + distance * 3, 'ease-in-out');
+}
+
+/** Stop a flight in mid-air. */
+export function landWhereItIs(fly) {
+  const now = fly.getBoundingClientRect();
+  const area = fly.parentElement.getBoundingClientRect();
+  fly.getAnimations().forEach(animation => animation.cancel());
+  Object.assign(fly.style, {
+    left: `${now.left + now.width / 2 - area.left - fly.offsetWidth / 2}px`,
+    top: `${now.top + now.height / 2 - area.top - fly.offsetHeight / 2}px`
+  });
+}
+
 /** All flies come in from the sides. Resolves when they are in place. */
 export async function flyIn(container) {
   if (prefersCalm.matches) return;

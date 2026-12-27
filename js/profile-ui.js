@@ -14,7 +14,8 @@ export function renderPlayerPicker(container, store, { onSelect, onAdd }) {
     if (bestScore > 0) {
       const best = document.createElement('span');
       best.className = 'player__best';
-      best.textContent = `🏆 ${bestScore}`;
+      best.innerHTML = '<img class="trophy" src="img/trophy.webp" alt="Rekord"> ';
+      best.append(bestScore);
       btn.appendChild(best);
     }
     btn.addEventListener('click', () => onSelect(profile.id));
@@ -25,7 +26,7 @@ export function renderPlayerPicker(container, store, { onSelect, onAdd }) {
     const add = document.createElement('button');
     add.className = 'player player--add';
     add.setAttribute('aria-label', 'Neues Kind');
-    add.innerHTML = '<span class="player__avatar" aria-hidden="true">+</span>';
+    add.innerHTML = '<img class="player__add" src="img/button-add.webp" alt="" draggable="false">';
     add.addEventListener('click', onAdd);
     container.appendChild(add);
   }

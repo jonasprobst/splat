@@ -29,7 +29,7 @@
 }
 
 .victory__star {
-  font-size: clamp(3.5rem, 14vmin, 8rem);
+  width: clamp(5rem, 24vmin, 11rem);
   animation: star-bounce 1s ease-in-out infinite;
 }
 

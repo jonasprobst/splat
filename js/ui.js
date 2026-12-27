@@ -36,12 +36,11 @@ export function setListening(listening) {
 
 /** Fill the victory screen. */
 export function showResult(score, best, isRecord) {
-  document.getElementById('victory-icon').textContent = isRecord ? '🏆' : '⭐';
+  document.getElementById('victory-icon').src = `img/${isRecord ? 'trophy' : 'star'}.webp`;
   document.getElementById('victory-message').textContent = isRecord ? 'Neuer Rekord!' : 'Super!';
   document.getElementById('victory-score').textContent = score;
-  const bestEl = document.getElementById('victory-best');
-  bestEl.textContent = `🏆 ${best}`;
-  bestEl.hidden = isRecord || best === 0;
+  document.getElementById('victory-best-score').textContent = best;
+  document.getElementById('victory-best').hidden = isRecord || best === 0;
   createConfetti(document.getElementById('confetti-container'));
   showScreen('screen-victory');
 }

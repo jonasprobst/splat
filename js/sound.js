@@ -25,7 +25,7 @@ let humWanted = false;
 let humDucked = false;
 let humTimer = null;
 
-/** Initialize AudioContext (must be called from user gesture). */
+/** Initialize AudioContext (must be called from user gesture). Resolves when the sounds are loaded. */
 export function initAudio() {
   if (!audioContext) {
     audioContext = new (window.AudioContext || window.webkitAudioContext)();
@@ -37,6 +37,7 @@ export function initAudio() {
     });
   }
   audioContext.resume();
+  return loading;
 }
 
 /** Load all sound files into audio buffers. */

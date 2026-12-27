@@ -4,9 +4,9 @@
 
 import { initScreens, showScreen, showResult, clearConfetti } from './ui.js';
 import { initSpeech } from './speech.js';
-import { initAudio, setSoundEnabled, playVictory } from './sound.js';
+import { initAudio, setSoundEnabled, playSplat, playVictory } from './sound.js';
 import { renderSettings } from './settings.js';
-import { flyPicture } from './fly.js';
+import { initTitleFly } from './title-fly.js';
 import { startGame, replaySyllable } from './game.js';
 import {
   loadProfiles, saveProfiles, activeProfile, addProfile, removeProfile, recordScore, bestKey
@@ -15,6 +15,7 @@ import { renderPlayerPicker, initProfileForm, renderProfileSettings } from './pr
 
 const store = loadProfiles();
 let openProfileForm = null;
+let titleFly = null;
 let playAfterCreate = false;
 
 function init() {
@@ -29,7 +30,10 @@ function init() {
   onTap('btn-back', showTitle);
   onTap('btn-profile-back', showTitle);
 
-  document.getElementById('title-fly').innerHTML = flyPicture();
+  // The first tap anywhere unlocks audio. Not pointerdown: browsers do not accept it as a gesture
+  for (const type of ['touchend', 'click']) document.addEventListener(type, initAudio, { passive: true });
+
+  titleFly = initTitleFly(document.getElementById('title-fly'), () => initAudio().then(playSplat));
   openProfileForm = initProfileForm(document.getElementById('profile-form'), onCreateProfile);
   showTitle();
 }
@@ -37,7 +41,7 @@ function init() {
 /** Show the title screen with up-to-date players. */
 function showTitle() {
   const hasPlayers = store.profiles.length > 0;
-  document.getElementById('title-fly').hidden = hasPlayers;
+  setSoundEnabled(activeProfile(store)?.settings.soundEnabled ?? true);
   document.getElementById('btn-settings').hidden = !hasPlayers;
   renderPlayerPicker(document.getElementById('players'), store, {
     onSelect: (id) => {
@@ -48,6 +52,13 @@ function showTitle() {
     onAdd: () => onNewProfile(false)
   });
   showScreen('screen-title');
+  titleFly.start();
+}
+
+/** Leave the title screen. */
+function openScreen(screenId) {
+  titleFly.stop();
+  showScreen(screenId);
 }
 
 /** Unlock audio and start game. Without a player, ask for a name first. */
@@ -64,7 +75,7 @@ function onPlay() {
   setSoundEnabled(profile.settings.soundEnabled);
 
   clearConfetti(document.getElementById('confetti-container'));
-  showScreen('screen-game');
+  openScreen('screen-game');
   const key = bestKey(profile.settings);
   startGame(profile.settings, score => onFinish(profile, key, score));
 }
@@ -80,7 +91,7 @@ function onFinish(profile, key, score) {
 /** Open the new player form. */
 function onNewProfile(startPlaying) {
   playAfterCreate = startPlaying;
-  showScreen('screen-profile');
+  openScreen('screen-profile');
   openProfileForm(store);
 }
 
@@ -115,7 +126,7 @@ function onOpenSettings() {
     }
   });
   container.scrollTop = 0;
-  showScreen('screen-settings');
+  openScreen('screen-settings');
 }
 
 // Register service worker for PWA

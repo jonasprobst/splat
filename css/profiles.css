@@ -51,9 +51,9 @@
   --fly-size: 50px;
 }
 
-.player--add .player__avatar {
-  border: 3px dashed var(--color-text-light);
-  color: var(--color-text-light);
+.player__add {
+  width: 72px;
+  height: 72px;
 }
 
 .player__name {
@@ -134,10 +134,6 @@
 
 .profile-form__color[aria-pressed="true"] {
   border-color: var(--color-text);
-}
-
-.profile-form .btn--primary {
-  flex: none;
 }
 
 .btn:disabled {

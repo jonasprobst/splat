@@ -11,6 +11,14 @@ A small browser game for children aged 5–8 to practise reading German letters 
 3. Tap the fly that carries it. A wrong fly giggles and says its own sound, then all flies swap places.
 4. Splat 10 flies to win and beat your own best score. Quick answers earn a few more points.
 
+## Install it as an app
+
+Splat! runs full screen and offline once it is on the home screen.
+
+- **iPhone and iPad:** open the game in Safari, tap Share, then "Zum Home-Bildschirm".
+- **Android:** open the game in Chrome, tap the menu, then "App installieren".
+- **Computer:** click the install icon in the address bar of Chrome or Edge.
+
 ## For parents and teachers
 
 Tap the gear icon to change the settings of the selected player:
