@@ -1,16 +1,26 @@
 # Splat!
 
-A small browser game for children aged 5–8 to practise reading German syllables.
+A small browser game for children aged 5–8 to practise reading German letters and syllables.
 
 **▶ [Play Splat!](https://jonasprobst.github.io/splat/)**
 
 ## How to play
 
-1. Tap ▶ and listen to the syllable. Tap the speaker button to hear it again.
-2. Tap the fly showing that syllable. Wrong flies just buzz off, so keep trying.
-3. Splat 10 flies to win.
+1. Pick a player, or tap ▶ and enter a name.
+2. Listen to the letter sound or syllable. Tap the speaker button to hear it again, as often as you like.
+3. Tap the fly that carries it. A wrong fly says its own sound, and all flies swap places.
+4. Splat 10 flies to win and beat your own best score.
 
-Tap the gear icon on the title screen to choose the consonants, vowels and letter case, or to turn sound effects off.
+## For parents and teachers
+
+Tap the gear icon to change the settings of the selected player:
+
+- **Buchstaben or Silben:** single letters for beginners, or syllables.
+- **Stufe 1–5:** which letters to practise, in the order of the Kieler Leseaufbau. You can also choose single letters, consonants and vowels.
+- **Schreibweise:** capital or small letters.
+- **Soundeffekte:** on or off.
+
+Names, settings and scores stay on the device.
 
 ## Run locally
 

@@ -46,7 +46,8 @@ Five stages for parents, each adding letters to the ones before. Order of the Ki
 
 ## Profiles
 
-- Each child has a profile: name, colour, own settings, one personal best per mode. Stored in `localStorage` on the device only.
+- Each child has a profile: name, colour, own settings, personal bests. Stored in `localStorage` on the device only.
+- Personal bests: one for syllables, one per letter stage, one for custom letter selections. The title screen shows the one for the current settings.
 - Players are picked on the title screen. Without a profile, "Play" first asks for a name.
 - Rename and delete are in the settings screen, which always edits the selected profile.
 

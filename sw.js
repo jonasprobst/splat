@@ -1,4 +1,4 @@
-const CACHE_NAME = 'splat-v6';
+const CACHE_NAME = 'splat-v7';
 
 // Keep in sync with js/syllables.js (not imported: older browsers lack module workers)
 const CONSONANTS = ['b', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'm', 'n', 'p', 'qu', 'r', 's', 'sch', 'st', 't', 'w', 'z'];
@@ -39,9 +39,11 @@ const ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(ASSETS).catch(() => {
+      // Skip the browser cache, so a new version never mixes with old files
+      const requests = ASSETS.map(url => new Request(url, { cache: 'reload' }));
+      return cache.addAll(requests).catch(() => {
         // Some assets may not exist yet — cache what we can
-        return Promise.allSettled(ASSETS.map(url => cache.add(url)));
+        return Promise.allSettled(requests.map(request => cache.add(request)));
       });
     })
   );

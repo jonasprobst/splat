@@ -1,9 +1,9 @@
 /**
- * Player profiles: name, colour, own settings and a personal best per mode.
+ * Player profiles: name, colour, own settings and personal bests.
  * Stored in localStorage on this device only.
  */
 
-import { MODES } from './syllables.js';
+import { MODES, matchingStage } from './syllables.js';
 import { normalizeSettings, loadLegacySettings } from './settings.js';
 
 const STORAGE_KEY = 'splat-profiles';
@@ -17,13 +17,26 @@ export function cleanName(name) {
   return String(name ?? '').trim().replace(/\s+/g, ' ').slice(0, MAX_NAME_LENGTH).trim();
 }
 
-/** Best score per mode. Profiles from before letters mode have a single syllable best. */
-function normalizeBests(stored) {
-  const valid = score => (Number.isFinite(score) ? score : 0);
-  return {
-    [MODES.letters]: valid(stored?.bests?.letters),
-    [MODES.syllables]: valid(stored?.bests?.syllables ?? stored?.best)
-  };
+/**
+ * Which personal best a game counts for: one for syllables, one per letter stage,
+ * and one for custom letter selections (stage 0).
+ */
+export function bestKey(settings) {
+  return settings.mode === MODES.letters
+    ? `letters-${matchingStage(settings.letters)}`
+    : MODES.syllables;
+}
+
+/** The personal best for the profile's current settings, 0 if there is none. */
+export function currentBest(profile) {
+  return profile.bests[bestKey(profile.settings)] ?? 0;
+}
+
+/** Valid best scores by key. Takes over bests saved before stages or modes existed. */
+function normalizeBests(stored, settings) {
+  const { letters, ...bests } = stored?.bests ?? { [MODES.syllables]: stored?.best };
+  if (letters) bests[bestKey({ ...settings, mode: MODES.letters })] ??= letters;
+  return Object.fromEntries(Object.entries(bests).filter(([, score]) => Number.isFinite(score) && score > 0));
 }
 
 /** Load all profiles. Returns { activeId, profiles }. */
@@ -37,12 +50,13 @@ export function loadProfiles() {
 
   const profiles = (Array.isArray(stored?.profiles) ? stored.profiles : [])
     .filter(p => p?.id && cleanName(p.name))
+    .map(p => ({ ...p, settings: normalizeSettings(p.settings) }))
     .map(p => ({
       id: String(p.id),
       name: cleanName(p.name),
       color: PROFILE_COLORS.includes(p.color) ? p.color : PROFILE_COLORS[0],
-      bests: normalizeBests(p),
-      settings: normalizeSettings(p.settings)
+      bests: normalizeBests(p, p.settings),
+      settings: p.settings
     }));
   const active = profiles.find(p => p.id === stored?.activeId) ?? profiles[0];
 
@@ -69,7 +83,7 @@ export function addProfile(store, name, color) {
     id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`,
     name: cleanName(name),
     color,
-    bests: normalizeBests(null),
+    bests: {},
     settings: store.profiles.length ? normalizeSettings(null) : loadLegacySettings()
   };
   store.profiles.push(profile);
@@ -83,9 +97,9 @@ export function removeProfile(store, id) {
   if (store.activeId === id) store.activeId = store.profiles[0]?.id ?? null;
 }
 
-/** Update the personal best of a mode. Returns true if the score beats it. */
-export function recordScore(profile, mode, score) {
-  if (score <= profile.bests[mode]) return false;
-  profile.bests[mode] = score;
+/** Update the personal best stored under a key. Returns true if the score beats it. */
+export function recordScore(profile, key, score) {
+  if (score <= (profile.bests[key] ?? 0)) return false;
+  profile.bests[key] = score;
   return true;
 }

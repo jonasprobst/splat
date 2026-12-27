@@ -8,7 +8,7 @@ import { initAudio, setSoundEnabled, playVictory } from './sound.js';
 import { renderSettings } from './settings.js';
 import { startGame, replaySyllable } from './game.js';
 import {
-  loadProfiles, saveProfiles, activeProfile, addProfile, removeProfile, recordScore
+  loadProfiles, saveProfiles, activeProfile, addProfile, removeProfile, recordScore, bestKey
 } from './profiles.js';
 import { renderPlayerPicker, initProfileForm, renderProfileSettings } from './profile-ui.js';
 
@@ -63,16 +63,16 @@ function onPlay() {
 
   clearConfetti(document.getElementById('confetti-container'));
   showScreen('screen-game');
-  const { mode } = profile.settings;
-  startGame(profile.settings, score => onFinish(profile, mode, score));
+  const key = bestKey(profile.settings);
+  startGame(profile.settings, score => onFinish(profile, key, score));
 }
 
 /** Save a personal best and show the result. */
-function onFinish(profile, mode, score) {
-  const isRecord = recordScore(profile, mode, score);
+function onFinish(profile, key, score) {
+  const isRecord = recordScore(profile, key, score);
   saveProfiles(store);
   playVictory();
-  showResult(score, profile.bests[mode], isRecord);
+  showResult(score, profile.bests[key] ?? 0, isRecord);
 }
 
 /** Open the new player form. */

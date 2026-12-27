@@ -2,14 +2,14 @@
  * Profile UI: player picker (title screen), new player form, profile section in settings.
  */
 
-import { PROFILE_COLORS, MAX_NAME_LENGTH, MAX_PROFILES, cleanName } from './profiles.js';
+import { PROFILE_COLORS, MAX_NAME_LENGTH, MAX_PROFILES, cleanName, currentBest } from './profiles.js';
 
 /** Render the player picker. */
 export function renderPlayerPicker(container, store, { onSelect, onAdd }) {
   container.replaceChildren(...store.profiles.map(profile => {
     const btn = createPlayerButton(profile.name, profile.color);
     btn.setAttribute('aria-pressed', profile.id === store.activeId);
-    const bestScore = profile.bests[profile.settings.mode];
+    const bestScore = currentBest(profile);
     if (bestScore > 0) {
       const best = document.createElement('span');
       best.className = 'player__best';
