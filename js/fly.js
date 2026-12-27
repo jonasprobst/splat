@@ -40,8 +40,8 @@ export function preloadSplats() {
 
 const splatPath = (name, golden) => `img/splat-${golden ? 'gold-' : ''}${name}.webp`;
 
-/** Wings and body as HTML. Fills the element around it; also used for the players. */
-export function flyPicture() {
+/** Wings and body as HTML. Fills the element around it. */
+function flyPicture() {
   const img = (file, className) => `<img class="${className}" src="img/${file}.webp" alt="" draggable="false">`;
   return `
     <span class="fly__wings">

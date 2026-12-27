@@ -82,16 +82,17 @@ Five stages for parents, each adding letters to the ones before. Order of the Ki
 - **Flies:** Simple cartoon flies with expressive eyes, fast wings, gentle drifting. Syllable in dark text on the light belly, always small enough to leave space around it.
 - **Splat effect:** One of three clay splats (squashed, running down, flung sideways), never the same twice in a row, with drops + sound. Gold on a first try. About as big as the fly and never cut off by the screen edge.
 - **Wrong effect:** Wrong fly giggles, then all flies swarm.
-- **Interface:** Logo, buttons, star and trophy are clay pictures too. The settings controls stay flat, so they are quick to read for adults.
+- **Players:** Each child is a fly swatter in their own colour: the fly is the target, never the player. In the game itself the finger does the hitting, no swatter appears.
+- **Interface:** Logo (a giant swatter behind the word), buttons, star and trophy are clay pictures too. The settings controls stay flat, so they are quick to read for adults.
 - **Reduced motion:** With `prefers-reduced-motion`, flies change places without flying.
 - **Victory screen:** Fun celebration — confetti, stars, or similar. "Play again" button.
-- **Colors:** Three, taken from the fly: purple (logo, symbols, selected controls), cream (secondary buttons) and green (splat, play, listen and done). Gold is only for rewards: star, trophy, golden splat. Children pick their player colour from a wider set. High contrast for readability on the syllable text.
+- **Colors:** Three, taken from the fly: purple (logo, symbols, selected controls), cream (secondary buttons) and green (splat, play, listen and done). Gold is only for rewards: star, trophy, golden splat. Players have six clay colours of their own. High contrast for readability on the syllable text.
 - **Font:** Andika (SIL, Open Font License), made for beginning readers: simple a and g, clearly different I, l and 1. Bundled in `/fonts/` so it works offline.
 
 ## Images
 
 - All visual assets live in `/img/` as WebP files with a transparent background. App icons are PNG, because iPhones and iPads accept nothing else. `icon-maskable.png` has extra margin, as Android may cut icons to a circle.
-- The game renders flies from separate pictures (body, giggling body, one wing used twice) + overlaid syllable text (HTML/CSS, not baked in). `flyPicture()` in `fly.js` is also used for the players.
+- The game renders flies from separate pictures (body, giggling body, one wing used twice) + overlaid syllable text (HTML/CSS, not baked in).
 - This keeps images swappable: replace a file, keep its name. Body and giggling body must have the same size and outline.
 - Made with Nano Banana on fal. Edit the existing body picture to get matching new ones, and the play button to get a new button.
 
@@ -136,6 +137,7 @@ Five stages for parents, each adding letters to the ones before. Order of the Ki
   │   ├── fly-wing.webp     # Right wing, mirrored for the left
   │   ├── splat-1.webp      # Splats 1-3, and splat-gold-1 to 3
   │   ├── logo.webp         # "Splat!" for the title screen
+  │   ├── swatter-1.webp    # Players, 1-6 in the order of PROFILE_COLORS
   │   ├── button-*.webp     # Play, settings, home, listen, back, done, add
   │   ├── star.webp, trophy.webp
   │   └── icon-*.png        # App icons

@@ -51,7 +51,6 @@
 }
 
 /* === Fly Picture (wings and body, sized by --fly-size) === */
-.fly-picture,
 .fly__body {
   display: block;
   position: relative;

@@ -2,8 +2,20 @@
  * Profile UI: player picker (title screen), new player form, profile section in settings.
  */
 
-import { flyPicture } from './fly.js';
 import { PROFILE_COLORS, MAX_NAME_LENGTH, MAX_PROFILES, cleanName, currentBest } from './profiles.js';
+
+/** Names for screen readers, in the order of PROFILE_COLORS. */
+const COLOR_NAMES = ['Gelb', 'Türkis', 'Rot', 'Violett', 'Grün', 'Orange'];
+
+/** Every child is a fly swatter in their own colour. */
+function createSwatter(color) {
+  const img = document.createElement('img');
+  img.className = 'swatter';
+  img.src = `img/swatter-${PROFILE_COLORS.indexOf(color) + 1}.webp`;
+  img.alt = '';
+  img.draggable = false;
+  return img;
+}
 
 /** Render the player picker. */
 export function renderPlayerPicker(container, store, { onSelect, onAdd }) {
@@ -26,7 +38,7 @@ export function renderPlayerPicker(container, store, { onSelect, onAdd }) {
     const add = document.createElement('button');
     add.className = 'player player--add';
     add.setAttribute('aria-label', 'Neues Kind');
-    add.innerHTML = '<img class="player__add" src="img/button-add.webp" alt="" draggable="false">';
+    add.innerHTML = '<img class="swatter" src="img/button-add.webp" alt="" draggable="false">';
     add.addEventListener('click', onAdd);
     container.appendChild(add);
   }
@@ -36,16 +48,11 @@ function createPlayerButton(name, color) {
   const btn = document.createElement('button');
   btn.className = 'player';
 
-  const avatar = document.createElement('span');
-  avatar.className = 'player__avatar';
-  avatar.style.background = color;
-  avatar.innerHTML = `<span class="fly-picture">${flyPicture()}</span>`;
-
   const label = document.createElement('span');
   label.className = 'player__name';
   label.textContent = name;
 
-  btn.append(avatar, label);
+  btn.append(createSwatter(color), label);
   return btn;
 }
 
@@ -62,9 +69,8 @@ export function initProfileForm(form, onCreate) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'profile-form__color';
-    btn.style.background = value;
-    btn.setAttribute('aria-label', `Farbe ${i + 1}`);
-    btn.innerHTML = `<span class="fly-picture">${flyPicture()}</span>`;
+    btn.setAttribute('aria-label', COLOR_NAMES[i]);
+    btn.append(createSwatter(value));
     btn.addEventListener('click', () => selectColor(value));
     colors.appendChild(btn);
     return btn;

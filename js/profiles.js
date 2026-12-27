@@ -10,6 +10,7 @@ const STORAGE_KEY = 'splat-profiles';
 
 export const MAX_PROFILES = 8;
 export const MAX_NAME_LENGTH = 12;
+/** Saved in the profiles, so keep the values. The nth colour is shown as img/swatter-n.webp. */
 export const PROFILE_COLORS = ['#ffe66d', '#4ecdc4', '#ff8b94', '#a29bfe', '#a8e6a1', '#ffb266'];
 
 /** Trim a name and limit its length. */
