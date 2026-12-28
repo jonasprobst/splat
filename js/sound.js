@@ -8,7 +8,9 @@ const SOUND_FILES = {
   swarm: 'sounds/swarm.mp3',
   ding: 'sounds/ding.mp3',
   hum: 'sounds/hum.mp3',
-  victory: 'sounds/victory.mp3'
+  victory: 'sounds/victory.mp3',
+  record: 'sounds/record.mp3',
+  confetti: 'sounds/confetti.mp3'
 };
 
 /** The hum wanders between these volumes, like flies coming closer and going away. */
@@ -21,6 +23,7 @@ let audioContext = null;
 let loading = null;
 const audioBuffers = {};
 
+let song = null;
 let humGain = null;
 let humWanted = false;
 let humDucked = false;
@@ -48,28 +51,12 @@ function loadSounds() {
       const response = await fetch(path);
       audioBuffers[name] = await audioContext.decodeAudioData(await response.arrayBuffer());
     } catch {
-      if (name === 'victory') audioBuffers[name] = createFanfare();
+      // Without the file, the game goes on without this sound
     }
   }));
 }
 
-/** Ascending arpeggio, used while there is no victory.mp3. */
-function createFanfare() {
-  const notes = [523.25, 659.25, 783.99, 1046.5]; // C5 E5 G5 C6
-  const sampleRate = audioContext.sampleRate;
-  const noteLength = Math.floor(sampleRate * 0.2);
-  const buffer = audioContext.createBuffer(1, noteLength * notes.length, sampleRate);
-  const data = buffer.getChannelData(0);
-  notes.forEach((frequency, n) => {
-    for (let i = 0; i < noteLength; i++) {
-      const envelope = Math.exp(-(i / noteLength) * 3);
-      data[n * noteLength + i] = Math.sin(2 * Math.PI * frequency * i / sampleRate) * envelope * 0.3;
-    }
-  });
-  return buffer;
-}
-
-/** Play a named sound effect. */
+/** Play a named sound effect. Returns its gain node, to fade it out early. */
 function playSound(name, volume = 1) {
   if (!soundEnabled || !audioBuffers[name]) return;
   audioContext.resume();
@@ -80,6 +67,7 @@ function playSound(name, volume = 1) {
   gain.gain.value = volume;
   source.connect(gain).connect(audioContext.destination);
   source.start();
+  return gain;
 }
 
 export function playSplat() { playSound('splat'); }
@@ -93,7 +81,18 @@ export function playDing() {
   return new Promise(resolve => setTimeout(resolve, 520));
 }
 
-export function playVictory() { playSound('victory'); }
+export function playConfetti() { playSound('confetti'); }
+
+/** The flies sing: a short song, or a longer one for a new record. */
+export function playVictory(isRecord) {
+  song = playSound(isRecord ? 'record' : 'victory');
+}
+
+/** Stop the song when leaving the victory screen, so it never covers the next task. */
+export function stopVictory() {
+  song?.gain.setTargetAtTime(0, audioContext.currentTime, 0.04);
+  song = null;
+}
 
 export function setSoundEnabled(enabled) {
   soundEnabled = enabled;

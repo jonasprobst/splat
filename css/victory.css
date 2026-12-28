@@ -29,13 +29,21 @@
 }
 
 .victory__star {
-  width: clamp(5rem, 24vmin, 11rem);
-  animation: star-bounce 1s ease-in-out infinite;
+  width: clamp(5rem, 38vmin, 14rem);
+  transform-origin: 50% 90%;
+  animation: star-dance 1.12s ease-in-out infinite;
 }
 
-@keyframes star-bounce {
-  0%, 100% { transform: scale(1) rotate(0deg); }
-  50% { transform: scale(1.15) rotate(5deg); }
+@keyframes star-dance {
+  0%, 100% { transform: rotate(-13deg) scale(1.04, 0.96); }
+  25%, 75% { transform: translateY(-12%) scale(0.96, 1.05); }
+  50% { transform: rotate(13deg) scale(1.04, 0.96); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .victory__star {
+    animation: none;
+  }
 }
 
 .victory__message {
@@ -63,25 +71,14 @@
   gap: var(--space-lg);
 }
 
-/* === Confetti Pieces === */
+/* === Confetti Pieces (shot from the lower corners by fireConfetti in ui.js) === */
 .confetti-piece {
   position: absolute;
-  width: 10px;
-  height: 10px;
-  border-radius: 2px;
-  top: -20px;
-  animation: confetti-fall linear forwards;
-}
-
-@keyframes confetti-fall {
-  0% {
-    transform: translateY(0) rotate(0deg);
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(110vh) rotate(720deg);
-    opacity: 0;
-  }
+  bottom: 0;
+  width: var(--size);
+  height: calc(var(--size) * 0.75);
+  border-radius: 45% 60% 40% 55%;
+  box-shadow: inset -2px -3px 3px rgb(0 0 0 / 0.2), inset 2px 2px 3px rgb(255 255 255 / 0.4);
 }
 
 /* Phone held sideways: everything fits without cutting off star or buttons */

@@ -2,9 +2,9 @@
  * Main entry point: screen routing, event wiring, audio unlock.
  */
 
-import { initScreens, showScreen, showResult, clearConfetti } from './ui.js';
+import { initScreens, showScreen, showResult, fireConfetti, clearConfetti } from './ui.js';
 import { initSpeech } from './speech.js';
-import { initAudio, setSoundEnabled, playSplat, playVictory } from './sound.js';
+import { initAudio, setSoundEnabled, playSplat, playVictory, stopVictory, playConfetti } from './sound.js';
 import { renderSettings } from './settings.js';
 import { initTitleFly } from './title-fly.js';
 import { startGame, replaySyllable } from './game.js';
@@ -40,6 +40,7 @@ function init() {
 
 /** Show the title screen with up-to-date players. */
 function showTitle() {
+  endCelebration();
   const hasPlayers = store.profiles.length > 0;
   setSoundEnabled(activeProfile(store)?.settings.soundEnabled ?? true);
   document.getElementById('btn-settings').hidden = !hasPlayers;
@@ -74,7 +75,7 @@ function onPlay() {
   initSpeech();
   setSoundEnabled(profile.settings.soundEnabled);
 
-  clearConfetti(document.getElementById('confetti-container'));
+  endCelebration();
   openScreen('screen-game');
   const key = bestKey(profile.settings);
   startGame(profile.settings, score => onFinish(profile, key, score));
@@ -84,8 +85,18 @@ function onPlay() {
 function onFinish(profile, key, score) {
   const isRecord = recordScore(profile, key, score);
   saveProfiles(store);
-  playVictory();
+  playVictory(isRecord);
   showResult(score, profile.bests[key] ?? 0, isRecord);
+  if (isRecord) fireConfetti(confettiContainer(), playConfetti);
+}
+
+function endCelebration() {
+  stopVictory();
+  clearConfetti(confettiContainer());
+}
+
+function confettiContainer() {
+  return document.getElementById('confetti-container');
 }
 
 /** Open the new player form. */

@@ -101,7 +101,7 @@ Six stages in the same order as the letters, always with all five vowels. New pl
 - **Background:** Very pale clay, so flies and syllables stand out. Low hills on the title, game and victory screens, plain clay on settings and new player. Nothing eye-catching where the flies are (no clouds).
 - **Interface:** Logo (a giant swatter behind the word), buttons, star and trophy are clay pictures too. The settings controls stay flat, so they are quick to read for adults.
 - **Reduced motion:** With `prefers-reduced-motion`, flies change places without flying.
-- **Victory screen:** Fun celebration — confetti, stars, or similar. "Play again" button.
+- **Victory screen:** A dancing star. A new record gets a dancing trophy and two confetti cannons instead: confetti is only for records.
 - **Colors:** Three, taken from the fly: purple (logo, symbols, selected controls), cream (secondary buttons) and green (splat, play, listen and done). Gold is only for rewards: star, trophy, golden splat. Players have six clay colours of their own. High contrast for readability on the syllable text.
 - **Font:** Andika (SIL, Open Font License), made for beginning readers: simple a and g, clearly different I, l and 1. Bundled in `/fonts/` so it works offline.
 
@@ -167,7 +167,9 @@ Six stages in the same order as the letters, always with all five vowels. New pl
   │   ├── giggle.mp3        # Wrong fly
   │   ├── swarm.mp3         # Flies coming in or changing places
   │   ├── hum.mp3           # Background hum, seamless loop made from swarm.mp3
-  │   └── victory.mp3       # Victory fanfare (optional, generated if missing)
+  │   ├── victory.mp3       # Flies sing, normal finish
+  │   ├── record.mp3        # Flies sing longer, new record
+  │   └── confetti.mp3      # Confetti cannon, new record
   ├── tools/fly-voice.py  # Makes sounds/fly/, not used by the game
   ├── manifest.json       # PWA manifest
   ├── sw.js               # Service worker for offline support
@@ -184,6 +186,7 @@ Six stages in the same order as the letters, always with all five vowels. New pl
 - **Ding:** Means "now comes the syllable to find". Plays before every task, never anywhere else. Off with the sound effects toggle.
 - **Letter sounds:** Same recipe with the bare phoneme: `/mː/`, `/sː/`, `/vː/`, `/ʁː/`, `/h/`, `/ts/`, `/b/`, `/pʰ/`. No schwa (`/bə/`).
 - **Sound effects:** Audio files in `/sounds/` played via `<audio>` elements or Web Audio API. Files are swappable — drop in replacements with the same filename. Made with ElevenLabs sound effects v3 on fal.
+- **Victory songs:** Squeaky flies sing "la la la". Stopped when leaving the victory screen, so they never cover the next task.
 - **Background hum:** Very soft, its volume wanders at random. Silent while the voice speaks, so similar sounds stay easy to tell apart. Off with the sound effects toggle. `hum.mp3` has 0.3 s extra at both ends; `sound.js` loops the part in between.
 - Note: Mobile browsers may require a user gesture before audio plays. The start/title screen tap serves as this gesture and initializes the AudioContext.
 
