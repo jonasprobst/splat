@@ -29,11 +29,30 @@ export function lettersUpToStage(stage) {
   return LETTER_STAGES.slice(0, stage).flat();
 }
 
-/** The stage (1-based) that matches a selection exactly, or 0 for a custom selection. */
+/** New consonants per stage (syllables mode): the same steps as the letters, always with all vowels. */
+export const CONSONANT_STAGES = [
+  ...LETTER_STAGES.map(stage => stage.filter(letter => !VOWELS.includes(letter))),
+  ['Qu', 'St']
+];
+
+/** All consonants known at a stage (1-based). */
+export function consonantsUpToStage(stage) {
+  return CONSONANT_STAGES.slice(0, stage).flat();
+}
+
+/** The syllable stage (1-based) that matches a selection exactly, or 0 for a custom selection. */
+export function matchingSyllableStage(consonants, vowels) {
+  if (vowels.length !== VOWELS.length) return 0;
+  return CONSONANT_STAGES.findIndex((_, i) => isSameSelection(consonantsUpToStage(i + 1), consonants)) + 1;
+}
+
+function isSameSelection(a, b) {
+  return a.length === b.length && a.every(item => b.includes(item));
+}
+
+/** The letter stage (1-based) that matches a selection exactly, or 0 for a custom selection. */
 export function matchingStage(letters) {
-  const isMatch = stageLetters =>
-    stageLetters.length === letters.length && stageLetters.every(letter => letters.includes(letter));
-  return LETTER_STAGES.findIndex((_, i) => isMatch(lettersUpToStage(i + 1))) + 1;
+  return LETTER_STAGES.findIndex((_, i) => isSameSelection(lettersUpToStage(i + 1), letters)) + 1;
 }
 
 export const MODES = {
@@ -49,6 +68,12 @@ export const CASE_MODES = {
   lower: 'lower',
   capitalize: 'capitalize'
 };
+
+/** Do two letters or syllables sound almost the same (B/P, BA/PA)? */
+function soundsAlike(a, b) {
+  const [startA, startB] = [a, b].map(text => text.replace(/[AEIOU]$/, ''));
+  return SOUND_ALIKES[startA] === startB && a.slice(startA.length) === b.slice(startB.length);
+}
 
 /** Combinations that are not natural German syllables. */
 const EXCLUDED_SYLLABLES = new Set(['QuU']);
@@ -70,6 +95,12 @@ export function buildGamePool(settings) {
   return settings.mode === MODES.letters
     ? [...settings.letters]
     : buildPool(settings.consonants, settings.vowels);
+}
+
+/** Only the last syllable stage is meant to train sounds that are hard to tell apart (BA/PA). */
+export function allowsSimilar(settings) {
+  return settings.mode === MODES.syllables
+    && matchingSyllableStage(settings.consonants, settings.vowels) === CONSONANT_STAGES.length;
 }
 
 /** Path of the recording for a letter or syllable, in any letter case, optionally in the fly's voice. */
@@ -106,13 +137,13 @@ export function shuffleArray(arr) {
 
 /**
  * Pick syllables or letters for one round.
- * A letter never competes with one that sounds almost the same.
+ * Without allowSimilar, no letter or syllable competes with one that sounds almost the same.
  * Returns { correct, all } where all includes correct + distractors, shuffled.
  * Fly count is reduced if pool is too small.
  */
-export function pickRoundSyllables(pool, desiredFlyCount, caseMode) {
+export function pickRoundSyllables(pool, desiredFlyCount, caseMode, allowSimilar) {
   const [correct, ...others] = shuffleArray(pool);
-  const distractors = others.filter(item => item !== SOUND_ALIKES[correct]);
+  const distractors = others.filter(item => allowSimilar || !soundsAlike(item, correct));
   const picked = [correct, ...distractors.slice(0, desiredFlyCount - 1)];
 
   return {

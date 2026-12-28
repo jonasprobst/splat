@@ -2,7 +2,7 @@
  * Game logic: round management, fly interaction, scoring, win condition.
  */
 
-import { buildGamePool, pickRoundSyllables, randomFlyCount } from './syllables.js';
+import { buildGamePool, allowsSimilar, pickRoundSyllables, randomFlyCount } from './syllables.js';
 import { speak } from './speech.js';
 import { hitPoints, wrongPenalty } from './score.js';
 import { playSplat, playGiggle, playSwarm, playDing, startHum, stopHum, duckHum } from './sound.js';
@@ -26,6 +26,7 @@ export function startGame(settings, onFinish) {
   state = {
     pool: buildGamePool(settings),
     caseMode: settings.caseMode,
+    allowSimilar: allowsSimilar(settings),
     onFinish,
     currentRound: 0,
     score: 0,
@@ -55,7 +56,9 @@ async function nextRound() {
 
   updateRoundCounter(state.currentRound, TOTAL_ROUNDS);
 
-  const { correct, all } = pickRoundSyllables(state.pool, randomFlyCount(), state.caseMode);
+  const { correct, all } = pickRoundSyllables(
+    state.pool, randomFlyCount(), state.caseMode, state.allowSimilar
+  );
   state.correctSyllable = correct;
   state.wrongTaps = 0;
   state.heardAt = null;

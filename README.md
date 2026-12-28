@@ -24,7 +24,7 @@ Splat! runs full screen and offline once it is on the home screen.
 Tap the gear icon to change the settings of the selected player:
 
 - **Buchstaben or Silben:** single letters for beginners, or syllables.
-- **Stufe 1–5:** which letters to practise, in the order of the Kieler Leseaufbau. You can also choose single letters, consonants and vowels.
+- **Stufe 1–5 (letters) or 1–6 (syllables):** what to practise, in the order of the Kieler Leseaufbau. New players start at stage 1. You can also choose single letters, consonants and vowels.
 - **Schreibweise:** capital or small letters.
 - **Soundeffekte:** on or off, including the soft background hum.
 

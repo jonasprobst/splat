@@ -37,6 +37,21 @@ Five stages for parents, each adding letters to the ones before. Order of the Ki
 - Long vowels and sounds that can be stretched come first, short stop sounds later. Letters that sound alike are always in different stages.
 - Stage 1 is the default. A stage only fills the letter picker; any other selection shows as "Eigene Auswahl".
 
+## Syllable Stages
+
+Six stages in the same order as the letters, always with all five vowels. New players start at stage 1. Only the adult changes the stage, in the settings.
+
+| Stage | New consonants | Syllables |
+|---|---|---|
+| 1 | M, R, S | 15 |
+| 2 | N, F, L | 30 |
+| 3 | H, W, Z | 45 |
+| 4 | P, T, K | 60 |
+| 5 | B, D, G, Sch, J | 85 |
+| 6 | Qu, St | 94 |
+
+- Syllables that sound almost the same (BA/PA, MO/NO) never compete, except in stage 6, where telling them apart is the task. Custom selections keep them apart too.
+
 ## Scoring
 
 - Right fly: +100. Each wrong tap: -50, at most twice per round, so a round never scores below 0.
@@ -47,7 +62,7 @@ Five stages for parents, each adding letters to the ones before. Order of the Ki
 ## Profiles
 
 - Each child has a profile: name, colour, own settings, personal bests. Stored in `localStorage` on the device only.
-- Personal bests: one for syllables, one per letter stage, one for custom letter selections. The title screen shows the one for the current settings.
+- Personal bests: one per letter stage and per syllable stage, plus one each for custom selections. The title screen shows the one for the current settings.
 - Players are picked on the title screen. Without a profile, "Play" first asks for a name.
 - Rename and delete are in the settings screen, which always edits the selected profile.
 
@@ -64,9 +79,9 @@ Five stages for parents, each adding letters to the ones before. Order of the Ki
 ## Settings Screen
 
 - **Mode:** Buchstaben or Silben (default). Only the pickers of the chosen mode are shown.
-- **Stage** (letters mode): 1-5, fills the letter picker.
+- **Stage:** 1-5 for letters, 1-6 for syllables. Fills the pickers below it.
 - **Letter picker** (letters mode): the 22 letters above, easiest first. At least 3 must be selected.
-- **Consonant picker:** Toggle individual German consonants and digraphs: B, D, F, G, H, J, K, L, M, N, P, Qu, R, S, Sch, St, T, W, Z. At least 3 must be selected.
+- **Consonant picker:** Toggle individual German consonants and digraphs, easiest first: M, R, S, N, F, L, H, W, Z, P, T, K, B, D, G, Sch, J, Qu, St. At least 3 must be selected.
 - **Vowel picker:** Toggle individual vowels (A, E, I, O, U). At least 1 must be selected.
 - For each picker, there is a select all/ deselect button.
 - **Letter case mode:** Radio/toggle with 3 options:

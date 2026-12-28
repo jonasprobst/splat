@@ -3,7 +3,8 @@
  */
 
 import {
-  CONSONANTS, VOWELS, LETTERS, LETTER_STAGES, MODES, CASE_MODES, lettersUpToStage, matchingStage
+  CONSONANTS, VOWELS, LETTERS, LETTER_STAGES, CONSONANT_STAGES, MODES, CASE_MODES,
+  lettersUpToStage, consonantsUpToStage, matchingStage, matchingSyllableStage
 } from './syllables.js';
 
 const LEGACY_STORAGE_KEY = 'splat-settings';
@@ -11,6 +12,26 @@ const LEGACY_STORAGE_KEY = 'splat-settings';
 const MIN_CONSONANTS = 3;
 const MIN_VOWELS = 1;
 const MIN_LETTERS = 3;
+
+/** Letters mode: stages and picker. */
+const LETTER_PICKERS = {
+  stages: LETTER_STAGES,
+  stageOf: ({ letters }) => matchingStage(letters),
+  selectionAt: stage => ({ letters: lettersUpToStage(stage) }),
+  pickers: [{ key: 'letters', label: 'Buchstaben', items: LETTERS, min: MIN_LETTERS }]
+};
+
+/** Syllables mode: stages and pickers, easiest consonants first. */
+const SYLLABLE_PICKERS = {
+  stages: CONSONANT_STAGES,
+  stageOf: ({ consonants, vowels }) => matchingSyllableStage(consonants, vowels),
+  selectionAt: stage => ({ consonants: consonantsUpToStage(stage), vowels: [...VOWELS] }),
+  note: { [CONSONANT_STAGES.length]: '. Ähnliche Silben wie BA und PA kommen jetzt zusammen vor.' },
+  pickers: [
+    { key: 'consonants', label: 'Konsonanten', items: CONSONANT_STAGES.flat(), min: MIN_CONSONANTS },
+    { key: 'vowels', label: 'Vokale', items: VOWELS, min: MIN_VOWELS }
+  ]
+};
 
 /** Turn stored settings into valid ones, filling gaps with defaults. Always returns fresh arrays. */
 export function normalizeSettings(stored) {
@@ -29,12 +50,18 @@ export function normalizeSettings(stored) {
   };
 }
 
-/** Settings saved before profiles existed, or defaults. */
+/** New players start with the easiest syllables. */
+export function newPlayerSettings() {
+  return normalizeSettings({ consonants: consonantsUpToStage(1) });
+}
+
+/** Settings saved before profiles existed, or those of a new player. */
 export function loadLegacySettings() {
   try {
-    return normalizeSettings(JSON.parse(localStorage.getItem(LEGACY_STORAGE_KEY)));
+    const stored = JSON.parse(localStorage.getItem(LEGACY_STORAGE_KEY));
+    return stored ? normalizeSettings(stored) : newPlayerSettings();
   } catch {
-    return normalizeSettings(null);
+    return newPlayerSettings();
   }
 }
 
@@ -60,40 +87,16 @@ export function renderSettings(container, settings, onChange) {
     }
   ));
 
-  // --- Letter stages and picker ---
-  const letterSection = createLetterSection(settings.letters, (selected) => {
-    settings.letters = selected;
+  // --- Stages and pickers ---
+  const onPick = (picked) => {
+    Object.assign(settings, picked);
     onChange(settings);
-  });
-  container.appendChild(letterSection);
-
-  // --- Consonant picker ---
-  const consonantSection = createPicker(
-    'Konsonanten',
-    CONSONANTS,
-    settings.consonants,
-    MIN_CONSONANTS,
-    `Mindestens ${MIN_CONSONANTS}`,
-    (selected) => {
-      settings.consonants = selected;
-      onChange(settings);
-    }
+  };
+  const letterSection = createStageSection(LETTER_PICKERS, { letters: settings.letters }, onPick);
+  const syllableSection = createStageSection(
+    SYLLABLE_PICKERS, { consonants: settings.consonants, vowels: settings.vowels }, onPick
   );
-  container.appendChild(consonantSection);
-
-  // --- Vowel picker ---
-  const vowelSection = createPicker(
-    'Vokale',
-    VOWELS,
-    settings.vowels,
-    MIN_VOWELS,
-    `Mindestens ${MIN_VOWELS}`,
-    (selected) => {
-      settings.vowels = selected;
-      onChange(settings);
-    }
-  );
-  container.appendChild(vowelSection);
+  container.append(letterSection, syllableSection);
 
   // --- Case mode (a single letter has no "first letter only" form) ---
   const onCase = (caseMode) => {
@@ -106,8 +109,7 @@ export function renderSettings(container, settings, onChange) {
   const showModeSections = () => {
     const isLetters = settings.mode === MODES.letters;
     letterSection.hidden = !isLetters;
-    consonantSection.hidden = isLetters;
-    vowelSection.hidden = isLetters;
+    syllableSection.hidden = isLetters;
 
     const options = isLetters
       ? [{ value: CASE_MODES.upper, label: 'M' }, { value: CASE_MODES.lower, label: 'm' }]
@@ -151,51 +153,49 @@ export function renderSettings(container, settings, onChange) {
   container.appendChild(soundSection);
 }
 
-/** Stage buttons plus letter picker. A stage fills the picker, which can still be changed by hand. */
-function createLetterSection(letters, onSelect) {
+/** Stage buttons plus pickers. A stage fills the pickers, which can still be changed by hand. */
+function createStageSection({ stages, stageOf, selectionAt, note, pickers }, initial, onPick) {
   const section = document.createElement('div');
   section.className = 'stages';
   const stageHolder = document.createElement('div');
   const pickerHolder = document.createElement('div');
+  pickerHolder.className = 'stages__pickers';
   section.append(stageHolder, pickerHolder);
+  let selection = initial;
 
-  const showStage = (selected) => {
-    const stage = matchingStage(selected);
+  const select = (picked) => {
+    selection = { ...selection, ...picked };
+    showStage();
+    onPick(selection);
+  };
+
+  const showStage = () => {
+    const stage = stageOf(selection);
     const toggle = createToggle(
       'Stufe',
-      LETTER_STAGES.map((_, i) => ({ value: i + 1, label: `${i + 1}` })),
+      stages.map((_, i) => ({ value: i + 1, label: `${i + 1}` })),
       stage,
       (newStage) => {
-        const stageLetters = lettersUpToStage(newStage);
-        showStage(stageLetters);
-        showPicker(stageLetters);
-        onSelect([...stageLetters]);
+        select(selectionAt(newStage));
+        showPickers();
       }
     );
     const hint = document.createElement('p');
     hint.className = 'stages__hint';
     hint.textContent = stage
-      ? `Neu in Stufe ${stage}: ${LETTER_STAGES[stage - 1].join(', ')}`
+      ? `Neu in Stufe ${stage}: ${stages[stage - 1].join(', ')}${note?.[stage] ?? ''}`
       : 'Eigene Auswahl';
     stageHolder.replaceChildren(toggle, hint);
   };
 
-  const showPicker = (selected) => {
-    pickerHolder.replaceChildren(createPicker(
-      'Buchstaben',
-      LETTERS,
-      [...selected],
-      MIN_LETTERS,
-      `Mindestens ${MIN_LETTERS}`,
-      (picked) => {
-        showStage(picked);
-        onSelect(picked);
-      }
-    ));
+  const showPickers = () => {
+    pickerHolder.replaceChildren(...pickers.map(({ key, label, items, min }) => createPicker(
+      label, items, [...selection[key]], min, `Mindestens ${min}`, picked => select({ [key]: picked })
+    )));
   };
 
-  showStage(letters);
-  showPicker(letters);
+  showStage();
+  showPickers();
   return section;
 }
 

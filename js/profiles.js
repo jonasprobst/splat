@@ -3,8 +3,8 @@
  * Stored in localStorage on this device only.
  */
 
-import { MODES, matchingStage } from './syllables.js';
-import { normalizeSettings, loadLegacySettings } from './settings.js';
+import { MODES, matchingStage, matchingSyllableStage } from './syllables.js';
+import { normalizeSettings, newPlayerSettings, loadLegacySettings } from './settings.js';
 
 const STORAGE_KEY = 'splat-profiles';
 
@@ -19,13 +19,13 @@ export function cleanName(name) {
 }
 
 /**
- * Which personal best a game counts for: one for syllables, one per letter stage,
- * and one for custom letter selections (stage 0).
+ * Which personal best a game counts for: one per letter or syllable stage,
+ * and one each for custom selections (stage 0).
  */
 export function bestKey(settings) {
   return settings.mode === MODES.letters
     ? `letters-${matchingStage(settings.letters)}`
-    : MODES.syllables;
+    : `syllables-${matchingSyllableStage(settings.consonants, settings.vowels)}`;
 }
 
 /** The personal best for the profile's current settings, 0 if there is none. */
@@ -35,8 +35,9 @@ export function currentBest(profile) {
 
 /** Valid best scores by key. Takes over bests saved before stages or modes existed. */
 function normalizeBests(stored, settings) {
-  const { letters, ...bests } = stored?.bests ?? { [MODES.syllables]: stored?.best };
+  const { letters, syllables, ...bests } = stored?.bests ?? { syllables: stored?.best };
   if (letters) bests[bestKey({ ...settings, mode: MODES.letters })] ??= letters;
+  if (syllables) bests[bestKey({ ...settings, mode: MODES.syllables })] ??= syllables;
   return Object.fromEntries(Object.entries(bests).filter(([, score]) => Number.isFinite(score) && score > 0));
 }
 
@@ -85,7 +86,7 @@ export function addProfile(store, name, color) {
     name: cleanName(name),
     color,
     bests: {},
-    settings: store.profiles.length ? normalizeSettings(null) : loadLegacySettings()
+    settings: store.profiles.length ? newPlayerSettings() : loadLegacySettings()
   };
   store.profiles.push(profile);
   store.activeId = profile.id;
