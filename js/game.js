@@ -69,7 +69,7 @@ async function nextRound() {
   gameArea().append(...flies);
   positionFlies(flies, gameArea());
 
-  playSwarm(0.35);
+  playSwarm();
   await flyIn(gameArea());
   await giveTask();
   state.acceptTaps = true;

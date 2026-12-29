@@ -13,8 +13,22 @@ const SOUND_FILES = {
   confetti: 'sounds/confetti.mp3'
 };
 
+/**
+ * All effects stay clearly below the voice: the syllable matters most.
+ * The swarm is the same buzz as the hum, so it only swells a little above it.
+ */
+const VOLUME = {
+  splat: 0.42,
+  giggle: 0.3,
+  swarm: 0.08,
+  ding: 0.45,
+  victory: 0.42,
+  record: 0.35,
+  confetti: 0.4
+};
+
 /** The hum wanders between these volumes, like flies coming closer and going away. */
-const HUM_VOLUME = { min: 0.03, max: 0.16 };
+const HUM_VOLUME = { min: 0.03, max: 0.12 };
 /** Part of hum.mp3 that loops without a seam (the file has 0.3 s extra at both ends). */
 const HUM_LOOP = { start: 0.2, end: 16.2 };
 
@@ -57,22 +71,22 @@ function loadSounds() {
 }
 
 /** Play a named sound effect. Returns its gain node, to fade it out early. */
-function playSound(name, volume = 1) {
+function playSound(name) {
   if (!soundEnabled || !audioBuffers[name]) return;
   audioContext.resume();
 
   const source = audioContext.createBufferSource();
   const gain = audioContext.createGain();
   source.buffer = audioBuffers[name];
-  gain.gain.value = volume;
+  gain.gain.value = VOLUME[name];
   source.connect(gain).connect(audioContext.destination);
   source.start();
   return gain;
 }
 
 export function playSplat() { playSound('splat'); }
-export function playGiggle() { playSound('giggle', 0.8); }
-export function playSwarm(volume = 0.8) { playSound('swarm', volume); }
+export function playGiggle() { playSound('giggle'); }
+export function playSwarm() { playSound('swarm'); }
 
 /** Announces a task. Resolves when the voice can start, at once if sound effects are off. */
 export function playDing() {

@@ -187,6 +187,7 @@ Six stages in the same order as the letters, always with all five vowels. New pl
 - **Letter sounds:** Same recipe with the bare phoneme: `/mː/`, `/sː/`, `/vː/`, `/ʁː/`, `/h/`, `/ts/`, `/b/`, `/pʰ/`. No schwa (`/bə/`).
 - **Sound effects:** Audio files in `/sounds/` played via `<audio>` elements or Web Audio API. Files are swappable — drop in replacements with the same filename. Made with ElevenLabs sound effects v3 on fal.
 - **Victory songs:** Squeaky flies sing "la la la". Stopped when leaving the victory screen, so they never cover the next task.
+- **Volumes:** In `VOLUME` in `sound.js`. Effects stay about 7 dB below the voice. The swarm sound is the same buzz as the hum and must stay close to its level, or the hum seems to jump.
 - **Background hum:** Very soft, its volume wanders at random. Silent while the voice speaks, so similar sounds stay easy to tell apart. Off with the sound effects toggle. `hum.mp3` has 0.3 s extra at both ends; `sound.js` loops the part in between.
 - Note: Mobile browsers may require a user gesture before audio plays. The start/title screen tap serves as this gesture and initializes the AudioContext.
 
